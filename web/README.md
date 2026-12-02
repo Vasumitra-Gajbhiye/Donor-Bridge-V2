@@ -12,6 +12,10 @@ The DonorBridge web app: a live, clickable version of the project for the talk.
 
 ## Open it
 
+Live site: https://vasumitra-gajbhiye.github.io/Donor-Bridge-V2/ (deployed from `main` by `.github/workflows/pages.yml`).
+
+To run it on your own machine:
+
 Serve the folder and open it (the 3D model can't load from a double-clicked file):
 
 ```bash
