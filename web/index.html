@@ -42,27 +42,110 @@
 <main>
 
   <!-- ============ HOME ============ -->
-  <section class="view" id="view-home" aria-label="Home">
-    <div class="home-head">
-      <div>
-        <p class="micro" data-in>Should India allow three-way kidney swaps?</p>
-        <h1 class="display reveal">Three-way<br>swaps</h1>
-      </div>
-      <div class="answer" data-in style="--i:2">
-        <span class="micro">Worth it only while</span>
+  <section class="view" id="view-home" aria-label="Home" tabindex="-1">
+
+    <!-- Landing: one word behind the glass kidney, two in front -->
+    <div class="hero" id="hero">
+      <div class="kidney-floor" aria-hidden="true"></div>
+      <div class="hero-words" aria-hidden="true"><span class="hw hw-1 reveal" id="hero-behind">Three-way</span></div>
+      <canvas id="kidney-canvas" aria-hidden="true"></canvas>
+      <h1 class="hero-words front">
+        <span class="hw hw-2 reveal" style="animation-delay:.15s">kidney</span>
+        <span class="hw hw-3 reveal" style="animation-delay:.3s">swaps</span>
+      </h1>
+      <div class="hero-q" data-in style="--i:3"><span class="micro">Should India allow them?</span></div>
+      <div class="hero-answer" data-in style="--i:4">
+        <span class="micro">Only while</span>
         <span class="answer-num"><span class="p">p&thinsp;&gt;&thinsp;</span><span id="home-cross">0.82</span></span>
-        <span class="micro" id="home-cross-note">100 families · 20 pools</span>
+        <span class="micro"><span class="var">p</span> = chance a final test passes</span>
       </div>
+      <button class="scroll-cue" data-scroll="step-swap" data-in style="--i:5"><span class="micro">How it works</span><i></i></button>
     </div>
-    <div class="carousel" id="home-carousel" tabindex="0" aria-label="Sections carousel"></div>
-    <div class="home-foot" data-in style="--i:4">
-      <span class="micro">Drag to turn · click to open</span>
-      <div class="arrows">
-        <span class="micro num" id="home-index">01 / 04</span>
-        <button class="square-btn" id="home-prev" aria-label="Previous"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg></button>
-        <button class="square-btn" id="home-next" aria-label="Next"><svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg></button>
+
+    <!-- The idea, one step per screen -->
+    <section class="step" id="step-swap">
+      <div class="step-text">
+        <span class="micro fx">1 · Swap</span>
+        <h2 class="step-title fx" style="--i:1">Two families trade donors.</h2>
+        <p class="step-line fx" style="--i:2">Each donor can't give to their own patient, but can give to the other family's.</p>
       </div>
-    </div>
+      <div class="step-visual glass fx" data-tilt style="--i:3"><svg class="story-svg" id="svg-swap" viewBox="0 0 640 400" role="img" aria-label="Two families swap donors"></svg></div>
+    </section>
+
+    <section class="step" id="step-ring">
+      <div class="step-text">
+        <span class="micro fx">2 · Ring</span>
+        <h2 class="step-title fx" style="--i:1">Three families pass kidneys round a ring.</h2>
+        <p class="step-line fx" style="--i:2">Rings find matches that swaps miss.</p>
+        <div class="step-stats fx" style="--i:3">
+          <div><span class="micro">Swaps only</span><b class="num" id="ring-two">4</b></div>
+          <div><span class="micro">With rings</span><b class="num" id="ring-three">5</b></div>
+        </div>
+        <span class="micro fx" style="--i:4">Transplants · six-family example</span>
+      </div>
+      <div class="step-visual glass fx" data-tilt style="--i:3"><svg class="story-svg" id="svg-ring" viewBox="0 0 640 420" role="img" aria-label="Three families in a ring"></svg></div>
+    </section>
+
+    <section class="step" id="step-risk">
+      <div class="step-text">
+        <span class="micro fx">3 · Risk</span>
+        <h2 class="step-title fx" style="--i:1">Every transplant needs its final test to pass.</h2>
+        <p class="step-line fx" style="--i:2">A ring of k goes ahead only if all k pass. Bigger rings break more often.</p>
+      </div>
+      <div class="step-visual glass fx risk" data-tilt style="--i:3">
+        <div class="risk-top">
+          <span class="micro"><span class="var">p</span> · chance one test passes</span>
+          <b class="num" id="risk-p-out">0.80</b>
+        </div>
+        <input type="range" id="risk-p" min="0.4" max="1" step="0.01" value="0.8" aria-label="p">
+        <div class="risk-row" data-k="2">
+          <div class="risk-label"><span class="micro on">2-way swap</span><span class="tests"><i></i><i></i></span></div>
+          <div class="risk-bar"><i></i></div>
+          <div class="risk-nums"><b class="num" data-chance>64%</b><span class="micro" data-expected>1.28 expected</span></div>
+        </div>
+        <div class="risk-row red" data-k="3">
+          <div class="risk-label"><span class="micro on">3-way ring</span><span class="tests"><i></i><i></i><i></i></span></div>
+          <div class="risk-bar"><i></i></div>
+          <div class="risk-nums"><b class="num" data-chance>51%</b><span class="micro" data-expected>1.54 expected</span></div>
+        </div>
+        <span class="micro">Chance the ring goes ahead · expected = <span class="var">k × p<sup>k</sup></span></span>
+      </div>
+    </section>
+
+    <section class="step" id="step-answer">
+      <div class="step-text">
+        <span class="micro fx">4 · Answer</span>
+        <h2 class="step-title fx" style="--i:1">Pick rings by expected transplants, not by count.</h2>
+        <div class="facts fx" style="--i:2">
+          <div class="fact red"><i></i><span class="micro">Picked by count</span><b id="fact-count">Loses transplants below p 0.84</b></div>
+          <div class="fact"><i></i><span class="micro">Picked by expected</span><b id="fact-expected">3-way adds 5%+ only above p 0.82</b></div>
+        </div>
+        <span class="micro fx" style="--i:3" id="answer-source">100 families × 20 pools</span>
+      </div>
+      <div class="step-visual glass fx" data-tilt style="--i:3">
+        <div class="panel-label"><span class="micro">Gain over 2-way only</span><span class="micro"><span class="var">p</span> →</span></div>
+        <div class="fig story-fig" id="answer-fig"></div>
+      </div>
+    </section>
+
+    <section class="takeaway" id="step-takeaway">
+      <span class="micro fx">In one line</span>
+      <p class="takeaway-line fx" style="--i:1">Bigger rings break more often. Plan by expected transplants.</p>
+      <p class="step-line fx" style="--i:2">Allow three-way swaps only while <span class="nowrap">p&thinsp;&gt;&thinsp;<span id="takeaway-cross">0.82</span></span>.</p>
+    </section>
+
+    <!-- Explore the working parts -->
+    <section class="explore">
+      <div class="explore-head">
+        <span class="micro">Explore</span>
+        <div class="arrows">
+          <span class="micro num" id="home-index">01 / 04</span>
+          <button class="square-btn" id="home-prev" aria-label="Previous"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg></button>
+          <button class="square-btn" id="home-next" aria-label="Next"><svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg></button>
+        </div>
+      </div>
+      <div class="carousel" id="home-carousel" tabindex="0" aria-label="Sections"></div>
+    </section>
   </section>
 
   <!-- ============ DEMO: the 6-family worked example ============ -->
@@ -88,7 +171,6 @@
           <span class="micro">#</span><span class="micro">Patient</span><span></span><span class="micro">Donor</span>
         </div>
         <div id="demo-families"></div>
-        <div class="micro" style="margin-top:auto">Hover a family</div>
       </aside>
 
       <div class="stage" data-in style="--i:3">
@@ -101,7 +183,7 @@
         </div>
       </div>
 
-      <aside class="panel glass" data-in style="--i:4">
+      <aside class="panel glass" data-in data-tilt style="--i:4">
         <button class="solver" data-solver="greedy">
           <span class="top"><span class="micro">Greedy</span><span class="tag">G</span></span>
           <span class="big num" id="demo-greedy-value">0</span>
@@ -116,8 +198,7 @@
           <span class="micro">Exact gains</span>
           <b class="num" id="demo-delta">+0</b>
         </div>
-        <span class="micro">Expected transplants</span>
-      </aside>
+        </aside>
     </div>
 
     <div class="carousel ring-carousel" id="demo-rings" tabindex="0" aria-label="Rings carousel"></div>
@@ -144,7 +225,7 @@
           <input type="range" id="lab-n" min="4" max="24" step="1" value="14" aria-label="Families">
         </div>
         <div class="control">
-          <div class="control-top"><span class="micro">Seed</span><span class="micro">= make_pool(n, seed)</span></div>
+          <div class="control-top"><span class="micro">Seed</span></div>
           <div class="seed-row">
             <button class="square-btn" id="lab-seed-down" aria-label="Previous seed"><svg viewBox="0 0 14 14"><path d="M3 7h8"/></svg></button>
             <input id="lab-seed" type="number" min="0" step="1" value="3" aria-label="Seed">
@@ -168,7 +249,7 @@
         </div>
       </div>
 
-      <aside class="panel glass" data-in style="--i:4" id="lab-policies">
+      <aside class="panel glass" data-in data-tilt style="--i:4" id="lab-policies">
         <div class="panel-label"><span class="micro">Expected transplants</span><span class="micro">vs 2-way</span></div>
         <button class="policy" data-policy="two">
           <span class="micro">2-way only</span><span class="v num" data-v>0</span>
@@ -233,7 +314,7 @@
     </div>
 
     <div class="proof-grid">
-      <aside class="panel glass" data-in style="--i:2">
+      <aside class="panel glass" data-in data-tilt style="--i:2">
         <span class="micro">Exact vs ILP agree</span>
         <div class="read-big num proof-big"><span id="proof-agree">0</span><span style="color:var(--ink-3)">/<span id="proof-total">100</span></span></div>
         <hr class="hair">
@@ -252,6 +333,7 @@
 <!-- Real results from Python (web/export_results.py). The page still works without it. -->
 <script src="data/results.js"></script>
 <script src="kidney.js"></script>
+<script src="kidney3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

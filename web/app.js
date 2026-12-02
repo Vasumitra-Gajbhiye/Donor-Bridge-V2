@@ -93,6 +93,7 @@
       if (tween.style === "signed") { text = signed(shown, tween.decimals); }
       if (tween.style === "percent") { text = signed(shown, tween.decimals) + "%"; }
       if (tween.style === "ms") { text = Math.round(shown) + " ms"; }
+      if (tween.style === "pct") { text = Math.round(shown) + "%"; }
       tween.element.textContent = text;
     });
   });
@@ -710,8 +711,8 @@
   }
 
   function ringCardSize(width) {
-    var cardWidth = clamp(width * 0.2, 128, 168);
-    return { width: cardWidth, height: 168 };
+    var cardWidth = clamp(width * 0.2, 150, 190);
+    return { width: cardWidth, height: 196 };
   }
 
   // =================================================================
@@ -728,18 +729,239 @@
     backdrop.setPlan(K.fastExactSolve(rings, 0.8, 300).plan);
   })();
 
-  // ---------- HOME ----------
+  // ---------- HOME: the glass kidney, then the idea in four steps ----------
   (function () {
+    var homeElement = byId("view-home");
+    var rows = RESULTS ? RESULTS.sweep.rows : [];
     var crossover = RESULTS && RESULTS.sweep.crossover !== null ? Number(RESULTS.sweep.crossover) : null;
     var agree = RESULTS ? RESULTS.comparison.pools.length - RESULTS.comparison.mismatches : null;
     var total = RESULTS ? RESULTS.comparison.pools.length : null;
     byId("home-cross").textContent = crossover !== null ? crossover.toFixed(2) : "—";
-    if (RESULTS) {
-      byId("home-cross-note").textContent = RESULTS.sweep.families + " families · " + RESULTS.sweep.pools + " pools";
-    } else {
-      byId("home-cross-note").textContent = "Run web/export_results.py";
+    byId("takeaway-cross").textContent = crossover !== null ? crossover.toFixed(2) : "—";
+
+    // --- the glass kidney ---
+    var kidney = null;
+    if (window.KidneyScene) {
+      kidney = new KidneyScene({
+        hero: byId("hero"),
+        canvas: byId("kidney-canvas"),
+        behindText: byId("hero-behind"),
+        reduceMotion: REDUCE_MOTION
+      });
+      tickers.push(function (dt) { kidney.tick(dt); });
+    }
+    homeElement.addEventListener("scroll", function () {
+      if (kidney) { kidney.scroll = homeElement.scrollTop; }
+    }, { passive: true });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-scroll]"), function (button) {
+      button.addEventListener("click", function () {
+        byId(button.dataset.scroll).scrollIntoView({ behavior: REDUCE_MOTION ? "auto" : "smooth", block: "start" });
+      });
+    });
+
+    // --- small SVG helpers for the story drawings ---
+    var SVG = "http://www.w3.org/2000/svg";
+    function svgElement(name, attributes, text) {
+      var element = document.createElementNS(SVG, name);
+      Object.keys(attributes).forEach(function (key) { element.setAttribute(key, attributes[key]); });
+      if (text !== undefined) { element.textContent = text; }
+      return element;
+    }
+    // An arrow from `from` to `to`, bent sideways by `bend`, with a red kidney travelling along it.
+    function addArrow(svg, from, to, bend) {
+      var dx = to[0] - from[0];
+      var dy = to[1] - from[1];
+      var length = Math.hypot(dx, dy);
+      var control = [(from[0] + to[0]) / 2 - (dy / length) * bend, (from[1] + to[1]) / 2 + (dx / length) * bend];
+      var d = "M" + from[0] + " " + from[1] + " Q" + control[0].toFixed(1) + " " + control[1].toFixed(1) + " " + to[0] + " " + to[1];
+      var path = svgElement("path", { d: d, "class": "arrow" });
+      svg.appendChild(path);
+      var pathLength = path.getTotalLength() || length;
+      path.style.strokeDasharray = pathLength + " " + pathLength;
+      path.style.setProperty("--len", String(pathLength));
+      var tx = to[0] - control[0];
+      var ty = to[1] - control[1];
+      var tl = Math.hypot(tx, ty) || 1;
+      tx = tx / tl;
+      ty = ty / tl;
+      var size = 12;
+      svg.appendChild(svgElement("path", {
+        "class": "head",
+        d: "M" + to[0] + " " + to[1] +
+          " L" + (to[0] - tx * size * 1.5 - ty * size * 0.7).toFixed(1) + " " + (to[1] - ty * size * 1.5 + tx * size * 0.7).toFixed(1) +
+          " L" + (to[0] - tx * size * 1.5 + ty * size * 0.7).toFixed(1) + " " + (to[1] - ty * size * 1.5 - tx * size * 0.7).toFixed(1) + "Z"
+      }));
+      if (!REDUCE_MOTION) {
+        var token = svgElement("rect", { "class": "token", x: -7, y: -7, width: 14, height: 14 });
+        token.appendChild(svgElement("animateMotion", {
+          dur: "2.6s", repeatCount: "indefinite", path: d, rotate: "auto",
+          calcMode: "spline", keyPoints: "0;1", keyTimes: "0;1", keySplines: "0.65 0 0.35 1"
+        }));
+        svg.appendChild(token);
+      }
+    }
+    function addFamily(svg, centreX, top, size, label, patientText, donorText, gap) {
+      svg.appendChild(svgElement("text", { "class": "label", x: centreX, y: top - 18 }, label));
+      svg.appendChild(svgElement("rect", { "class": "node patient", x: centreX - size / 2, y: top, width: size, height: size }));
+      svg.appendChild(svgElement("rect", { "class": "node", x: centreX - size / 2, y: top + size + gap, width: size, height: size }));
+      // One letter = a blood group drawn big; a word = a small role label
+      var patientClass = patientText.length > 2 ? "role" : "letter";
+      var donorClass = donorText.length > 2 ? "role" : "letter";
+      svg.appendChild(svgElement("text", { "class": patientClass, x: centreX, y: top + size / 2 }, patientText));
+      svg.appendChild(svgElement("text", { "class": donorClass, x: centreX, y: top + size * 1.5 + gap }, donorText));
+      // The family's own donor can't give to its own patient
+      var middleY = top + size + gap / 2;
+      svg.appendChild(svgElement("line", { "class": "dash", x1: centreX, y1: top + size, x2: centreX, y2: top + size + gap }));
+      svg.appendChild(svgElement("path", { "class": "no", d: "M" + (centreX - 9) + " " + (middleY - 9) + " L" + (centreX + 9) + " " + (middleY + 9) + " M" + (centreX + 9) + " " + (middleY - 9) + " L" + (centreX - 9) + " " + (middleY + 9) }));
     }
 
+    // Step 1: two families swap donors (blood groups make it easy to check by eye)
+    (function () {
+      var svg = byId("svg-swap");
+      addFamily(svg, 140, 74, 118, "FAMILY 1", "A", "B", 58);
+      addFamily(svg, 500, 74, 118, "FAMILY 2", "B", "A", 58);
+      svg.appendChild(svgElement("text", { "class": "label", x: 320, y: 138 }, "PATIENT"));
+      svg.appendChild(svgElement("text", { "class": "label", x: 320, y: 314 }, "DONOR"));
+      addArrow(svg, [199, 309], [441, 133], 0);
+      addArrow(svg, [441, 309], [199, 133], 0);
+    })();
+
+    // Step 2: the ring 2 -> 5 -> 3 -> 2 from the six-family example
+    (function () {
+      var svg = byId("svg-ring");
+      var size = 80;
+      var gap = 30;
+      addFamily(svg, 320, 40, size, "FAMILY 2", "PATIENT", "DONOR", gap);
+      addFamily(svg, 540, 228, size, "FAMILY 5", "PATIENT", "DONOR", gap);
+      addFamily(svg, 100, 228, size, "FAMILY 3", "PATIENT", "DONOR", gap);
+      // each donor (lower square) gives to the next family's patient (upper square)
+      addArrow(svg, [360, 190], [500, 262], -18);
+      addArrow(svg, [500, 378], [140, 274], -30);
+      addArrow(svg, [140, 362], [280, 84], 26);
+      var pool = K.examplePool();
+      var rings = K.findRings(pool, 3);
+      var twoWayOnly = K.fastExactSolve(rings.filter(function (ring) { return ring.length === 2; }), 1).value;
+      var withRings = K.fastExactSolve(rings, 1).value;
+      byId("ring-two").textContent = String(Math.round(twoWayOnly));
+      byId("ring-three").textContent = String(Math.round(withRings));
+    })();
+
+    // Step 3: one slider, the chance each ring goes ahead
+    (function () {
+      var input = byId("risk-p");
+      function update() {
+        var p = Number(input.value);
+        var fraction = (p - Number(input.min)) / (Number(input.max) - Number(input.min));
+        input.style.setProperty("--fill", (fraction * 100).toFixed(1) + "%");
+        byId("risk-p-out").textContent = p.toFixed(2);
+        Array.prototype.forEach.call(document.querySelectorAll(".risk-row"), function (row) {
+          var k = Number(row.dataset.k);
+          var chance = Math.pow(p, k);
+          row.querySelector(".risk-bar i").style.width = (chance * 100).toFixed(1) + "%";
+          setNumber(row.querySelector("[data-chance]"), chance * 100, 0, "pct");
+          row.querySelector("[data-expected]").textContent = (k * chance).toFixed(2) + " expected";
+        });
+      }
+      input.addEventListener("input", update);
+      update();
+    })();
+
+    // Step 4: the answer, straight from the exported sweep
+    function pBelow(key, threshold) {
+      // Same idea as find_crossover in sweep.py: first p where the value drops under the threshold.
+      for (var i = 0; i < rows.length; i++) {
+        if (Number(rows[i][key]) < threshold) {
+          if (i === 0) { return Number(rows[i].p); }
+          var before = rows[i - 1];
+          var after = rows[i];
+          var part = (threshold - after[key]) / (before[key] - after[key]);
+          return Number(after.p) + (Number(before.p) - Number(after.p)) * part;
+        }
+      }
+      return null;
+    }
+    if (RESULTS) {
+      var countZero = pBelow("gain_by_count", 0);
+      byId("fact-count").textContent = countZero !== null ? "Loses transplants below p " + countZero.toFixed(2) : "Never loses transplants here";
+      byId("fact-expected").textContent = crossover !== null ? "3-way adds 5%+ only above p " + crossover.toFixed(2) : "3-way always adds 5%+";
+      byId("answer-source").textContent = RESULTS.sweep.families + " families × " + RESULTS.sweep.pools + " pools · ILP";
+    } else {
+      byId("fact-count").textContent = "No results yet";
+      byId("fact-expected").textContent = "Run web/export_results.py";
+    }
+
+    var answerFigure = byId("answer-fig");
+    function drawAnswer(animate) {
+      if (!RESULTS || rows.length === 0) { return; }
+      var W = answerFigure.clientWidth;
+      var H = answerFigure.clientHeight;
+      if (W === 0 || H === 0) { return; }
+      var margin = { left: 52, right: 16, top: 18, bottom: 34 };
+      var pMax = Number(rows[0].p);
+      var pMin = Number(rows[rows.length - 1].p);
+      var low = 0;
+      var high = 5;
+      rows.forEach(function (row) {
+        low = Math.min(low, row.gain_by_count, row.gain_by_expected);
+        high = Math.max(high, row.gain_by_count, row.gain_by_expected);
+      });
+      low = Math.floor(low / 10) * 10;
+      high = Math.ceil(high / 10) * 10;
+      function xOf(p) { return margin.left + (pMax - p) / (pMax - pMin) * (W - margin.left - margin.right); }
+      function yOf(v) { return margin.top + (high - v) / (high - low) * (H - margin.top - margin.bottom); }
+      var parts = [];
+      for (var tick = low; tick <= high; tick += 10) {
+        parts.push('<line class="' + (tick === 0 ? "zero" : "axis") + '" x1="' + margin.left + '" x2="' + (W - margin.right) + '" y1="' + yOf(tick).toFixed(1) + '" y2="' + yOf(tick).toFixed(1) + '"/>');
+        parts.push('<text x="' + (margin.left - 12) + '" y="' + yOf(tick).toFixed(1) + '" text-anchor="end" dominant-baseline="middle">' + tick + "%</text>");
+      }
+      rows.forEach(function (row) {
+        parts.push('<text x="' + xOf(row.p).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + Number(row.p).toFixed(1) + "</text>");
+      });
+      parts.push('<line x1="' + margin.left + '" x2="' + (W - margin.right) + '" y1="' + yOf(5).toFixed(1) + '" y2="' + yOf(5).toFixed(1) + '" stroke="var(--ink-3)" stroke-dasharray="2 5"/>');
+      if (crossover !== null) {
+        var x = xOf(crossover).toFixed(1);
+        parts.push('<line x1="' + x + '" x2="' + x + '" y1="' + margin.top + '" y2="' + (H - margin.bottom) + '" stroke="var(--red)" stroke-dasharray="1 4"/>');
+        parts.push('<text x="' + (Number(x) + 10) + '" y="' + (margin.top + 6) + '" style="fill:var(--red)">p ' + crossover.toFixed(2) + "</text>");
+      }
+      [["gain_by_expected", "var(--ink)"], ["gain_by_count", "var(--red)"]].forEach(function (line) {
+        var d = rows.map(function (row, index) {
+          return (index === 0 ? "M" : "L") + xOf(row.p).toFixed(1) + " " + yOf(row[line[0]]).toFixed(1);
+        }).join(" ");
+        parts.push('<path class="line" data-line style="stroke:' + line[1] + ';stroke-width:2.4" d="' + d + '"/>');
+        rows.forEach(function (row) {
+          parts.push('<rect x="' + (xOf(row.p) - 4.5).toFixed(1) + '" y="' + (yOf(row[line[0]]) - 4.5).toFixed(1) + '" width="9" height="9" style="fill:var(--bg);stroke:' + line[1] + ';stroke-width:1.6"/>');
+        });
+      });
+      answerFigure.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '">' + parts.join("") + "</svg>";
+      Array.prototype.forEach.call(answerFigure.querySelectorAll("[data-line]"), function (path) {
+        var pathLength = path.getTotalLength();
+        path.style.strokeDasharray = pathLength + " " + pathLength;
+        path.style.strokeDashoffset = animate && !REDUCE_MOTION ? String(pathLength) : "0";
+        if (animate && !REDUCE_MOTION) {
+          requestAnimationFrame(function () { requestAnimationFrame(function () { path.style.strokeDashoffset = "0"; }); });
+        }
+      });
+    }
+    if (!RESULTS) {
+      answerFigure.innerHTML = '<div class="empty-note"><span class="micro">No sweep results yet</span><code>uv run python web/export_results.py</code></div>';
+    }
+    var answerResize = new ResizeObserver(function () { drawAnswer(false); });
+    answerResize.observe(answerFigure);
+
+    // Each step plays in when it scrolls into view, and again next time.
+    var stepObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var wasIn = entry.target.classList.contains("in");
+        entry.target.classList.toggle("in", entry.isIntersecting);
+        if (entry.isIntersecting && !wasIn && entry.target.id === "step-answer") { drawAnswer(true); }
+      });
+    }, { root: homeElement, threshold: 0.25 });
+    Array.prototype.forEach.call(homeElement.querySelectorAll(".step, .takeaway"), function (element) {
+      stepObserver.observe(element);
+    });
+
+    // --- explore: the four working parts on a turning ring ---
     function glyph(kind) {
       var parts = [];
       if (kind === "demo") {
@@ -759,7 +981,7 @@
           var b = (k / 18) * Math.PI * 2;
           many.push([60 + Math.cos(b) * 50, 52 + Math.sin(b) * 32]);
         }
-        for (var m = 0; m < 18; m = m + 1) {
+        for (var m = 0; m < 18; m++) {
           parts.push('<path class="g-faint" d="M' + many[m].join(" ") + " L" + many[(m * 7 + 5) % 18].join(" ") + '"/>');
         }
         parts.push('<path class="g-ink" d="M' + many[2].join(" ") + " L" + many[9].join(" ") + " L" + many[14].join(" ") + 'Z"/>');
@@ -774,7 +996,7 @@
       if (kind === "proof") {
         for (var r = 0; r < 5; r++) {
           for (var c = 0; c < 5; c++) {
-            parts.push('<rect class="' + (r === 2 && c === 3 ? "g-fill-red" : "g-fill") + '" x="' + (22 + c * 16) + '" y="' + (8 + r * 16) + '" width="12" height="12"/>');
+            parts.push('<rect class="g-fill" x="' + (22 + c * 16) + '" y="' + (8 + r * 16) + '" width="12" height="12"/>');
           }
         }
       }
@@ -782,20 +1004,19 @@
     }
 
     var modules = [
-      { key: "demo", label: "Demo", big: "6", meta: "Families · worked example" },
+      { key: "demo", label: "Demo", big: "6", meta: "Families · greedy vs exact" },
       { key: "lab", label: "Lab", big: "Live", meta: "Any pool · any p" },
       { key: "sweep", label: "Sweep", big: crossover !== null ? crossover.toFixed(2) : "—", meta: "Crossover p" },
       { key: "proof", label: "Proof", big: agree !== null ? agree + "/" + total : "—", meta: "Exact = ILP" }
     ];
-
     var carousel = new Carousel(byId("home-carousel"), {
       size: function (width) {
-        var cardWidth = clamp(width * 0.24, 200, 250);
+        var cardWidth = clamp(width * 0.24, 220, 280);
         return { width: cardWidth, height: cardWidth * 1.3 };
       },
       render: function (module) {
         return '<div class="module-card">' +
-          '<div class="panel-label"><span class="micro on">' + module.label + '</span><span class="micro">Open ↗</span></div>' +
+          '<div class="panel-label"><span class="micro on">' + module.label + "</span></div>" +
           '<div class="glyph">' + glyph(module.key) + "</div>" +
           '<div class="row"><span class="big num">' + module.big + '</span><span class="micro" style="text-align:right">' + module.meta + "</span></div>" +
           "</div>";
@@ -810,10 +1031,14 @@
     byId("home-next").addEventListener("click", function () { carousel.turn(1); });
 
     views.home = {
-      element: byId("view-home"),
+      element: homeElement,
       carousels: [carousel],
-      graphs: [],
-      enter: function () { carousel.setItems(modules, true); }
+      graphs: kidney ? [kidney] : [],
+      enter: function () {
+        homeElement.scrollTop = 0;
+        if (kidney) { kidney.scroll = 0; kidney.enter(0.45); }
+        try { homeElement.focus({ preventScroll: true }); } catch (error) { /* older browsers */ }
+      }
     };
   })();
 
@@ -1355,6 +1580,29 @@
       }
     };
   })();
+
+  // 3D glass: panels lean towards the pointer and catch a moving highlight.
+  function attachTilt(element) {
+    element.addEventListener("pointermove", function (event) {
+      if (event.pointerType === "touch") { return; }
+      var box = element.getBoundingClientRect();
+      var x = (event.clientX - box.left) / box.width;
+      var y = (event.clientY - box.top) / box.height;
+      element.style.setProperty("--ry", ((x - 0.5) * 7).toFixed(2) + "deg");
+      element.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
+      element.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      element.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      element.style.setProperty("--sheen", "1");
+    });
+    element.addEventListener("pointerleave", function () {
+      element.style.setProperty("--ry", "0deg");
+      element.style.setProperty("--rx", "0deg");
+      element.style.setProperty("--sheen", "0");
+    });
+  }
+  if (!REDUCE_MOTION) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tilt]"), attachTilt);
+  }
 
   // =================================================================
   // 5. Router and intro
