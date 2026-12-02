@@ -29,8 +29,9 @@ Then open http://localhost:8000. It needs internet for three.js and the fallback
 | File | What it is |
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The page, its look, and everything that moves |
-| `kidney3d.js` | The glass kidney, drawn with three.js: glass outside, the renal pyramids inside light up, and the word behind it bends through the glass |
-| `models/kidney-right.glb` | The kidney model: NIH Human Reference Atlas, right kidney v1.3, CC BY 4.0 (credited on the page) |
+| `kidney3d.js` | The glass kidney, drawn with three.js: circuit traces etched in the glass show where you look, blood pulses run through the vessels and pyramids, and the word behind it bends through the glass |
+| `models/kidney-shell.glb` | The outside (shell, adrenal gland, vessels, ureter): "Kidney" by lissiecowley on Sketchfab, CC BY-NC 4.0. Non-commercial use only; credited on the page |
+| `models/kidney-right.glb` | The inside (renal pyramids): NIH Human Reference Atlas, right kidney v1.3, CC BY 4.0; credited on the page |
 | `kidney.js` | A JavaScript copy of `pool.py`, `rings.py`, `greedy.py` and `exact.py` (including Python's random number generator, so seeds match) |
 | `export_results.py` | Runs the real sweep and comparison in Python and saves them to `data/results.js` |
 | `data/results.js` | The saved numbers the Sweep and Proof views show |
