@@ -109,11 +109,18 @@ var KidneyScene = (function () {
     this.redLight = new THREE.PointLight(RED, 0.5, 4);
     this.pivot.add(this.redLight);
 
-    new THREE.GLTFLoader().load(MODEL_URL, function (gltf) {
-      self.setUpModel(gltf.scene);
-    }, undefined, function (error) {
-      console.warn("Kidney model failed to load:", error && error.message);
-    });
+    var loader = new THREE.GLTFLoader();
+    function onModelLoaded(gltf) { self.setUpModel(gltf.scene); }
+    function onModelFailed(error) { console.warn("Kidney model failed to load:", error && error.message); }
+    if (window.KIDNEY_MODEL_BASE64) {
+      // Some hosts can't serve .glb files, so the same model can also arrive as text.
+      var text = atob(window.KIDNEY_MODEL_BASE64);
+      var bytes = new Uint8Array(text.length);
+      for (var i = 0; i < text.length; i++) { bytes[i] = text.charCodeAt(i); }
+      loader.parse(bytes.buffer, "", onModelLoaded, onModelFailed);
+    } else {
+      loader.load(MODEL_URL, onModelLoaded, undefined, onModelFailed);
+    }
 
     // Pointer: tilt a little, light follows, hover = x-ray; drag = spin.
     this.raycaster = new THREE.Raycaster();
