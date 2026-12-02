@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>DonorBridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Behind everything: a slowly turning pool, and two soft lights for the glass to blur -->
+<canvas id="backdrop" aria-hidden="true"></canvas>
+<div class="glow g1" aria-hidden="true"></div>
+<div class="glow g2" aria-hidden="true"></div>
+
+<!-- Intro: the name sharpens out of a blur while its letters pull together. Click to skip. -->
+<div id="intro">
+  <div class="intro-inner">
+    <div class="intro-word">DonorBridge</div>
+    <div class="intro-line"></div>
+    <div class="micro intro-sub">Paired kidney exchange · India</div>
+  </div>
+</div>
+
+<header class="topbar glass">
+  <button class="brand" data-go="home" aria-label="Home">
+    <span class="brand-mark"></span><span class="brand-text">DonorBridge</span>
+  </button>
+  <nav class="nav" aria-label="Sections">
+    <button data-go="demo">Demo</button>
+    <button data-go="lab">Lab</button>
+    <button data-go="sweep">Sweep</button>
+    <button data-go="proof">Proof</button>
+    <span class="nav-mark"></span>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section class="view" id="view-home" aria-label="Home">
+    <div class="home-head">
+      <div>
+        <p class="micro" data-in>Should India allow three-way kidney swaps?</p>
+        <h1 class="display reveal">Three-way<br>swaps</h1>
+      </div>
+      <div class="answer" data-in style="--i:2">
+        <span class="micro">Worth it only while</span>
+        <span class="answer-num"><span class="p">p&thinsp;&gt;&thinsp;</span><span id="home-cross">0.82</span></span>
+        <span class="micro" id="home-cross-note">100 families · 20 pools</span>
+      </div>
+    </div>
+    <div class="carousel" id="home-carousel" tabindex="0" aria-label="Sections carousel"></div>
+    <div class="home-foot" data-in style="--i:4">
+      <span class="micro">Drag to turn · click to open</span>
+      <div class="arrows">
+        <span class="micro num" id="home-index">01 / 04</span>
+        <button class="square-btn" id="home-prev" aria-label="Previous"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg></button>
+        <button class="square-btn" id="home-next" aria-label="Next"><svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEMO: the 6-family worked example ============ -->
+  <section class="view" id="view-demo" aria-label="Six family demo">
+    <div class="view-head">
+      <div>
+        <p class="micro" data-in>Worked example</p>
+        <h2 class="title reveal">Six families</h2>
+      </div>
+      <div class="head-right" data-in style="--i:1">
+        <span class="micro">p</span>
+        <div class="seg" id="demo-p">
+          <button data-p="1" class="on">1.0</button>
+          <button data-p="0.6">0.6</button>
+          <span class="seg-block"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <aside class="panel glass" data-in style="--i:2">
+        <div class="fam-head">
+          <span class="micro">#</span><span class="micro">Patient</span><span></span><span class="micro">Donor</span>
+        </div>
+        <div id="demo-families"></div>
+        <div class="micro" style="margin-top:auto">Hover a family</div>
+      </aside>
+
+      <div class="stage" data-in style="--i:3">
+        <canvas id="demo-graph"></canvas>
+        <div class="stage-corner tl"><span class="micro" id="demo-arrows">17 arrows</span></div>
+        <div class="stage-corner bl">
+          <span class="key micro"><i></i>Plan</span>
+          <span class="key micro"><i class="red"></i>Ring</span>
+          <span class="key micro"><i class="faint"></i>Can give</span>
+        </div>
+      </div>
+
+      <aside class="panel glass" data-in style="--i:4">
+        <button class="solver" data-solver="greedy">
+          <span class="top"><span class="micro">Greedy</span><span class="tag">G</span></span>
+          <span class="big num" id="demo-greedy-value">0</span>
+          <span class="plan" id="demo-greedy-plan"></span>
+        </button>
+        <button class="solver on" data-solver="exact">
+          <span class="top"><span class="micro">Exact</span><span class="tag on">E</span></span>
+          <span class="big num" id="demo-exact-value">0</span>
+          <span class="plan" id="demo-exact-plan"></span>
+        </button>
+        <div class="delta">
+          <span class="micro">Exact gains</span>
+          <b class="num" id="demo-delta">+0</b>
+        </div>
+        <span class="micro">Expected transplants</span>
+      </aside>
+    </div>
+
+    <div class="carousel ring-carousel" id="demo-rings" tabindex="0" aria-label="Rings carousel"></div>
+  </section>
+
+  <!-- ============ LAB: make any pool and solve it live ============ -->
+  <section class="view" id="view-lab" aria-label="Pool lab">
+    <div class="view-head">
+      <div>
+        <p class="micro" data-in>Live pool</p>
+        <h2 class="title reveal">Pool lab</h2>
+      </div>
+      <div class="stats" data-in style="--i:1">
+        <div class="stat"><span class="micro">Arrows</span><b class="num" id="lab-arrows">0</b></div>
+        <div class="stat"><span class="micro">Rings</span><b class="num" id="lab-ring-count">0</b></div>
+        <div class="stat"><span class="micro">Solve</span><b class="num" id="lab-time">0</b></div>
+      </div>
+    </div>
+
+    <div class="stage-grid">
+      <aside class="panel glass" data-in style="--i:2">
+        <div class="control">
+          <div class="control-top"><span class="micro">Families</span><b class="num" id="lab-n-out">14</b></div>
+          <input type="range" id="lab-n" min="4" max="24" step="1" value="14" aria-label="Families">
+        </div>
+        <div class="control">
+          <div class="control-top"><span class="micro">Seed</span><span class="micro">= make_pool(n, seed)</span></div>
+          <div class="seed-row">
+            <button class="square-btn" id="lab-seed-down" aria-label="Previous seed"><svg viewBox="0 0 14 14"><path d="M3 7h8"/></svg></button>
+            <input id="lab-seed" type="number" min="0" step="1" value="3" aria-label="Seed">
+            <button class="square-btn" id="lab-seed-up" aria-label="Next seed"><svg viewBox="0 0 14 14"><path d="M3 7h8M7 3v8"/></svg></button>
+            <button class="square-btn" id="lab-seed-random" aria-label="Random seed"><svg viewBox="0 0 14 14"><path d="M2 4h3l4 6h3M2 10h3l4-6h3M10 2l2 2-2 2M10 8l2 2-2 2"/></svg></button>
+          </div>
+        </div>
+        <div class="control">
+          <div class="control-top"><span class="micro">p · test passes</span><b class="num" id="lab-p-out">0.70</b></div>
+          <input type="range" id="lab-p" min="0.3" max="1" step="0.01" value="0.7" aria-label="p">
+        </div>
+      </aside>
+
+      <div class="stage" data-in style="--i:3">
+        <canvas id="lab-graph"></canvas>
+        <div class="stage-corner tl"><span class="micro" id="lab-proof">Exact</span></div>
+        <div class="stage-corner bl">
+          <span class="key micro"><i></i>Plan</span>
+          <span class="key micro"><i class="red"></i>Ring</span>
+          <span class="key micro"><i class="faint"></i>Can give</span>
+        </div>
+      </div>
+
+      <aside class="panel glass" data-in style="--i:4" id="lab-policies">
+        <div class="panel-label"><span class="micro">Expected transplants</span><span class="micro">vs 2-way</span></div>
+        <button class="policy" data-policy="two">
+          <span class="micro">2-way only</span><span class="v num" data-v>0</span>
+          <span class="bar"><i></i></span><span class="gain" data-g></span>
+        </button>
+        <button class="policy count" data-policy="count">
+          <span class="micro">3-way · by count</span><span class="v num" data-v>0</span>
+          <span class="bar"><i></i></span><span class="gain" data-g></span>
+        </button>
+        <button class="policy on" data-policy="expected">
+          <span class="micro">3-way · by expected</span><span class="v num" data-v>0</span>
+          <span class="bar"><i></i></span><span class="gain" data-g></span>
+        </button>
+        <button class="policy" data-policy="greedy">
+          <span class="micro">Greedy · by expected</span><span class="v num" data-v>0</span>
+          <span class="bar"><i></i></span><span class="gain" data-g></span>
+        </button>
+      </aside>
+    </div>
+
+    <div class="carousel ring-carousel" id="lab-rings" tabindex="0" aria-label="Plan rings carousel"></div>
+  </section>
+
+  <!-- ============ SWEEP: the headline result from main.py ============ -->
+  <section class="view" id="view-sweep" aria-label="Sweep results">
+    <div class="view-head">
+      <div>
+        <p class="micro" data-in id="sweep-meta">100 families × 20 pools · ILP</p>
+        <h2 class="title reveal">Where three-way stops paying</h2>
+      </div>
+      <div class="seg" id="sweep-mode" data-in style="--i:1">
+        <button data-mode="gain" class="on">Gain %</button>
+        <button data-mode="total">Transplants</button>
+        <span class="seg-block"></span>
+      </div>
+    </div>
+
+    <div class="sweep-grid">
+      <div class="chart-panel glass" data-in style="--i:2">
+        <div class="panel-label"><span class="micro" id="sweep-y-label">Gain over 2-way only</span><span class="micro">p · chance a final test passes →</span></div>
+        <div class="fig" id="sweep-fig"></div>
+        <div class="p-chips" id="sweep-chips"></div>
+      </div>
+      <aside class="panel glass" data-in style="--i:3">
+        <span class="micro">Crossover · gain under 5%</span>
+        <div class="read-big num" id="sweep-cross">0.82</div>
+        <hr class="hair">
+        <div class="panel-label"><span class="micro">At p</span><b class="num" id="sweep-read-p" style="font:300 22px/1 var(--display)">0.8</b></div>
+        <div id="sweep-read"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ PROOF: exact solver vs ILP ============ -->
+  <section class="view" id="view-proof" aria-label="Solver agreement">
+    <div class="view-head">
+      <div>
+        <p class="micro" data-in id="proof-meta">100 pools · 10 families · p 1.0 and 0.7</p>
+        <h2 class="title reveal">Two solvers, one answer</h2>
+      </div>
+      <button class="text-btn" id="proof-run" data-in style="--i:1">Re-check in browser</button>
+    </div>
+
+    <div class="proof-grid">
+      <aside class="panel glass" data-in style="--i:2">
+        <span class="micro">Exact vs ILP agree</span>
+        <div class="read-big num proof-big"><span id="proof-agree">0</span><span style="color:var(--ink-3)">/<span id="proof-total">100</span></span></div>
+        <hr class="hair">
+        <span class="micro">Browser port vs ILP</span>
+        <div style="font:200 40px/1 var(--display);letter-spacing:-.04em" class="num" id="proof-browser">—</div>
+      </aside>
+      <div class="cells-wrap" data-in style="--i:3"><div class="cells" id="proof-cells"></div></div>
+      <aside class="panel glass" data-in style="--i:4" id="proof-detail"></aside>
+    </div>
+  </section>
+
+</main>
+
+<div class="tip glass" id="tip" role="status"></div>
+
+<!-- Real results from Python (web/export_results.py). The page still works without it. -->
+<script src="data/results.js"></script>
+<script src="kidney.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
