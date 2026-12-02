@@ -391,11 +391,11 @@
         var labelX = screen.x + (dx / length) * (14 + size / 2);
         var labelY = screen.y + (dy / length) * (14 + size / 2);
         ctx.textAlign = dx < -4 ? "right" : dx > 4 ? "left" : "center";
-        ctx.font = "400 " + (count <= 10 ? 12 : 10) + "px 'JetBrains Mono', monospace";
+        ctx.font = "400 " + (count <= 10 ? 12 : 10) + "px ui-monospace, 'SF Mono', Menlo, 'JetBrains Mono', monospace";
         ctx.fillStyle = "rgba(" + INK + "," + light * (hot ? 1 : 0.8) + ")";
         ctx.fillText(String(id), labelX, labelY);
         if (count <= 10) {
-          ctx.font = "500 9px 'Inter Tight', sans-serif";
+          ctx.font = "500 9px -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, sans-serif";
           ctx.fillStyle = "rgba(" + INK + "," + light * 0.45 + ")";
           ctx.fillText(screen.family.patient + " · " + screen.family.donor, labelX, labelY + 14);
         }
@@ -1197,7 +1197,7 @@
         row.querySelector(".bar i").style.width = (values[key] / biggest * 100).toFixed(1) + "%";
         var gainElement = row.querySelector("[data-g]");
         if (key === "two") {
-          gainElement.textContent = "Baseline";
+          gainElement.textContent = "Baseline for gains";
         } else if (values.two === 0) {
           gainElement.textContent = "—";
         } else {
