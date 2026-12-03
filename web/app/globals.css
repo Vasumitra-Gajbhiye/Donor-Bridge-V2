@@ -389,6 +389,8 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 /* Back-ups and Big-O pages: a chart and a side panel, laid out like the Sweep page */
 #view-backups, #view-timing { grid-template-rows: auto minmax(0, 1fr); }
 #view-backups .key-row, #view-timing .key-row { flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+/* Night-before page: one bar per number of transplants */
+.night-bar { grid-template-columns: 7ch minmax(0, 1fr) 5ch; padding: 6px 0; }
 .empty-note { display: grid; gap: 10px; align-content: center; justify-items: start; height: 100%; }
 .empty-note code { font: 400 12.5px/1.5 var(--mono); color: var(--ink-2); padding: 8px 10px; border: 1px solid var(--line-2); overflow-wrap: anywhere; }
 
