@@ -2609,5 +2609,221 @@
   ],
   "crossover": 0.7357766143106457
  },
+ "backup": {
+  "families": 100,
+  "pools": 20,
+  "rows": [
+   {
+    "p": 1.0,
+    "two_way": 43.5,
+    "three_with_backup": 48.15,
+    "gain_with_backup": 10.68965517241379
+   },
+   {
+    "p": 0.9,
+    "two_way": 35.235,
+    "three_with_backup": 40.487444999999994,
+    "gain_with_backup": 14.906896551724122
+   },
+   {
+    "p": 0.8,
+    "two_way": 27.840000000000014,
+    "three_with_backup": 33.067520000000016,
+    "gain_with_backup": 18.77701149425287
+   },
+   {
+    "p": 0.7,
+    "two_way": 21.315,
+    "three_with_backup": 26.051242000000002,
+    "gain_with_backup": 22.220229885057474
+   },
+   {
+    "p": 0.6,
+    "two_way": 15.66,
+    "three_with_backup": 19.612656,
+    "gain_with_backup": 25.24045977011495
+   },
+   {
+    "p": 0.5,
+    "two_way": 10.875,
+    "three_with_backup": 13.940625,
+    "gain_with_backup": 28.1896551724138
+   }
+  ],
+  "crossover": null
+ },
+ "timing": {
+  "p": 0.8,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "exact_time_limit_seconds": 10,
+  "rows": [
+   {
+    "families": 10,
+    "rings": 4,
+    "greedy_ms": 0.014199991710484028,
+    "exact_ms": 0.034500000765547156,
+    "ilp_ms": 1.4315000153146684
+   },
+   {
+    "families": 15,
+    "rings": 23,
+    "greedy_ms": 0.020199979189783335,
+    "exact_ms": 1.0197999945376068,
+    "ilp_ms": 15.940100012812763
+   },
+   {
+    "families": 20,
+    "rings": 40,
+    "greedy_ms": 0.03369999467395246,
+    "exact_ms": 6.790699990233406,
+    "ilp_ms": 24.38560000155121
+   },
+   {
+    "families": 25,
+    "rings": 93,
+    "greedy_ms": 0.046200002543628216,
+    "exact_ms": null,
+    "ilp_ms": 19.59270000224933
+   },
+   {
+    "families": 30,
+    "rings": 135,
+    "greedy_ms": 0.08789999992586672,
+    "exact_ms": null,
+    "ilp_ms": 31.681899999966845
+   },
+   {
+    "families": 40,
+    "rings": 372,
+    "greedy_ms": 0.2075999800581485,
+    "exact_ms": null,
+    "ilp_ms": 45.484299975214526
+   },
+   {
+    "families": 50,
+    "rings": 570,
+    "greedy_ms": 0.3129000251647085,
+    "exact_ms": null,
+    "ilp_ms": 62.881399993784726
+   },
+   {
+    "families": 75,
+    "rings": 1669,
+    "greedy_ms": 0.8732999849598855,
+    "exact_ms": null,
+    "ilp_ms": 196.07500001438893
+   },
+   {
+    "families": 100,
+    "rings": 4405,
+    "greedy_ms": 2.072999981464818,
+    "exact_ms": null,
+    "ilp_ms": 698.8279999932274
+   }
+  ]
+ },
+ "night_before": {
+  "story": {
+   "plan": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5,
+     3
+    ]
+   ],
+   "failed_arrow": [
+    5,
+    3
+   ],
+   "cancelled_ring": [
+    2,
+    5,
+    3
+   ],
+   "free_families": [
+    2,
+    3,
+    5,
+    6
+   ],
+   "new_rings": [
+    [
+     2,
+     3
+    ]
+   ],
+   "planned": 5,
+   "without_resolve": 2,
+   "with_resolve": 4,
+   "p": 0.8,
+   "nights": 1000,
+   "formula": 2.8160000000000007,
+   "simulated": 2.91,
+   "nights_with": [
+    {
+     "transplants": 0,
+     "nights": 155
+    },
+    {
+     "transplants": 2,
+     "nights": 321
+    },
+    {
+     "transplants": 3,
+     "nights": 176
+    },
+    {
+     "transplants": 5,
+     "nights": 348
+    }
+   ]
+  },
+  "families": 100,
+  "pools": 20,
+  "nights": 1000,
+  "rows": [
+   {
+    "p": 0.9,
+    "formula": 37.87155000000001,
+    "simulated": 37.8985,
+    "difference": 0.026949999999985152
+   },
+   {
+    "p": 0.8,
+    "formula": 29.03040000000002,
+    "simulated": 29.071900000000007,
+    "difference": 0.04149999999998499
+   },
+   {
+    "p": 0.7,
+    "formula": 21.542849999999994,
+    "simulated": 21.624299999999998,
+    "difference": 0.0814500000000038
+   },
+   {
+    "p": 0.6,
+    "formula": 15.66,
+    "simulated": 15.695700000000002,
+    "difference": 0.03570000000000206
+   },
+   {
+    "p": 0.5,
+    "formula": 10.875,
+    "simulated": 10.8628,
+    "difference": -0.012199999999999989
+   }
+  ],
+  "biggest_gap": 0.0814500000000038
+ },
  "made_at": "2026-12-03 18:39"
 }

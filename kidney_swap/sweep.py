@@ -1,8 +1,10 @@
 """The sweep: run the experiment for many values of p and find where 3-way rings stop being worth it."""
 
+import random
+
 import matplotlib.pyplot as plt
 
-from rings import find_rings, plan_value
+from rings import find_rings, plan_value, plan_value_with_backup
 
 
 def find_crossover(rows, threshold=5.0):
@@ -260,6 +262,151 @@ def print_count_band(rows):
               f"{row['gain_by_count_two_way_ties']:21.1f}%   "
               f"{row['gain_by_count']:17.1f}%   "
               f"{row['gain_by_count_three_way_ties']:9.1f}%")
+
+
+def run_backup_sweep(pools, p_values, solver):
+    """Like run_sweep, but the 3-way plan is picked and scored WITH back-ups (back-arcs).
+
+    solver must have solve_with_backup (IlpSolver does).
+    Returns one row per p with: p, two_way, three_with_backup, gain_with_backup (percent).
+
+    Careful when presenting this: only the 3-way side gets a back-up. The 2-way swaps get no
+    second chance, so this comparison flatters 3-way rings. It is an extra column, not the headline.
+    """
+    two_way_totals = {}
+    three_with_backup_totals = {}
+    for p in p_values:
+        two_way_totals[p] = 0.0
+        three_with_backup_totals[p] = 0.0
+
+    for pool in pools:
+        rings = find_rings(pool, 3)
+
+        two_way_rings = []
+        for ring in rings:
+            if len(ring) == 2:
+                two_way_rings.append(ring)
+
+        for p in p_values:
+            two_way_plan = solver.solve(two_way_rings, p)
+            backup_plan = solver.solve_with_backup(rings, p, pool.arrows)
+
+            two_way_totals[p] = two_way_totals[p] + plan_value(two_way_plan, p)
+            three_with_backup_totals[p] = three_with_backup_totals[p] + plan_value_with_backup(backup_plan, p, pool.arrows)
+
+    number_of_pools = len(pools)
+    rows = []
+    for p in p_values:
+        two_way = two_way_totals[p] / number_of_pools
+        three_with_backup = three_with_backup_totals[p] / number_of_pools
+
+        if two_way == 0:
+            gain_with_backup = 0
+        else:
+            gain_with_backup = (three_with_backup - two_way) / two_way * 100
+
+        row = {
+            "p": p,
+            "two_way": two_way,
+            "three_with_backup": three_with_backup,
+            "gain_with_backup": gain_with_backup,
+        }
+        rows.append(row)
+
+    return rows
+
+
+def find_backup_crossover(rows, threshold=5.0):
+    """find_crossover, but for the rows from run_backup_sweep (it reads "gain_with_backup").
+
+    find_crossover reads the key "gain_by_expected", so we make copies of the rows
+    that carry the back-up gain under that name, and hand them over.
+    Returns None if the gain never drops below the threshold.
+    """
+    renamed_rows = []
+    for row in rows:
+        renamed_rows.append({"p": row["p"], "gain_by_expected": row["gain_with_backup"]})
+    return find_crossover(renamed_rows, threshold)
+
+
+# ---- The night before (upgrade B6) ----
+# Our formula says a ring of k families is worth k * p ** k on average. Here we check that by
+# simply playing out many "nights before surgery": every arrow in the plan gets its final test,
+# which passes with chance p. A ring goes ahead only if ALL of its tests pass.
+
+
+def ring_arrows(ring):
+    """Return the arrows a ring uses. (2, 5, 3) uses 2 -> 5, 5 -> 3 and 3 -> 2."""
+    arrows = []
+    for index in range(len(ring)):
+        giver = ring[index]
+        # The last family gives back to the first one, so wrap around with % len(ring).
+        receiver = ring[(index + 1) % len(ring)]
+        arrows.append((giver, receiver))
+    return arrows
+
+
+def simulate_night_before(pool, plan, p, n_nights, seed):
+    """Play out n_nights random nights for one plan. Returns a list: transplants on each night.
+
+    pool is only here so the call reads like the rest of the project (the plan's rings already
+    say which arrows are tested). Each arrow's test passes with chance p, on its own.
+    seed makes the nights repeatable: the same seed always gives the same nights.
+    """
+    rng = random.Random(seed)
+    transplants_each_night = []
+    for night in range(n_nights):
+        transplants_tonight = 0
+        for ring in plan:
+            all_tests_pass = True
+            for arrow in ring_arrows(ring):
+                if rng.random() >= p:
+                    all_tests_pass = False
+            if all_tests_pass:
+                transplants_tonight = transplants_tonight + len(ring)
+        transplants_each_night.append(transplants_tonight)
+    return transplants_each_night
+
+
+def average(numbers):
+    """The plain average of a list of numbers (0 for an empty list)."""
+    if len(numbers) == 0:
+        return 0.0
+    total = 0
+    for number in numbers:
+        total = total + number
+    return total / len(numbers)
+
+
+def night_before_table(pools, p_values, solver, n_nights, seed):
+    """Does the formula match what happens? One row per p.
+
+    For each pool we pick the best plan at p (picked by expected transplants, as in run_sweep),
+    then compare plan_value (the formula) with the average over n_nights simulated nights.
+    Each row has: p, formula, simulated, difference (all averages per pool).
+    """
+    rows = []
+    for p in p_values:
+        formula_total = 0.0
+        simulated_total = 0.0
+        for pool_number in range(len(pools)):
+            pool = pools[pool_number]
+            plan = solver.solve(find_rings(pool, 3), p)
+            formula_total = formula_total + plan_value(plan, p)
+            # A different seed for every pool and p, so the nights are not all the same.
+            night_seed = seed + 1000 * pool_number + round(100 * p)
+            nights = simulate_night_before(pool, plan, p, n_nights, night_seed)
+            simulated_total = simulated_total + average(nights)
+
+        formula = formula_total / len(pools)
+        simulated = simulated_total / len(pools)
+        rows.append({
+            "p": p,
+            "formula": formula,
+            "simulated": simulated,
+            "difference": simulated - formula,
+        })
+    return rows
 
 
 if __name__ == "__main__":

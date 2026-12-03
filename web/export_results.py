@@ -7,6 +7,9 @@ So this script runs:
   2. the Exact vs ILP comparison from compare_solvers.py,
   3. who is left out (the same summary main.py prints), plus one pool family by family,
   4. the realistic-pool benchmark from compare_solvers.py and the realistic sweep from main.py,
+  5. the sweep with back-ups (back-arcs) counted, from sweep.py,
+  6. how long Greedy, Exact and the ILP take as pools grow, from timing.py,
+  7. the night before: the demo from demo.py, and simulated nights against the formula,
 and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
@@ -30,9 +33,11 @@ from pool import make_pool
 from rings import find_rings, plan_value, families_left_out
 from exact import ExactSolver
 from ilp import IlpSolver
-from sweep import run_sweep, find_crossover
+from sweep import run_sweep, find_crossover, run_backup_sweep, find_backup_crossover, night_before_table
 from main import left_out_summary, realistic_sweep
 from compare_solvers import saidman_benchmark
+from demo import night_before_story
+from timing import timing_table, SIZES as TIMING_SIZES, SEEDS as TIMING_SEEDS, P_FOR_TIMING, EXACT_TIME_LIMIT_SECONDS
 
 # The same settings as main.py, so the page shows the same answer as the talk.
 SWEEP_FAMILIES = 100
@@ -46,6 +51,11 @@ COMPARE_P_VALUES = [1.0, 0.7]
 
 # The same setting as compare_solvers.py's saidman_benchmark run.
 BENCHMARK_POOLS = 100
+
+# The night-before check: random nights per pool and p, and the seed that makes them repeatable.
+NIGHTS = 1000
+NIGHTS_SEED = 2026
+NIGHT_P_VALUES = [0.9, 0.8, 0.7, 0.6, 0.5]
 
 OUTPUT_PATH = os.path.join(THIS_FOLDER, "data", "results.json")
 
@@ -170,12 +180,78 @@ def export_realistic():
     }
 
 
+def export_backup():
+    """The sweep with back-ups counted, on the same pools as the main sweep."""
+    print(f"Back-ups: {SWEEP_POOLS} pools of {SWEEP_FAMILIES} families...")
+    pools = []
+    for seed in range(SWEEP_POOLS):
+        pools.append(make_pool(SWEEP_FAMILIES, seed))
+
+    rows = run_backup_sweep(pools, SWEEP_P_VALUES, IlpSolver())
+    crossover = find_backup_crossover(rows)
+    print(f"  crossover p with back-ups = {crossover}")
+
+    return {
+        "families": SWEEP_FAMILIES,
+        "pools": SWEEP_POOLS,
+        "rows": rows,
+        "crossover": crossover,
+    }
+
+
+def export_timing():
+    """How long each solver takes as pools grow (the same run as timing.py)."""
+    print(f"Timing: pools of {TIMING_SIZES[0]} to {TIMING_SIZES[-1]} families...")
+    rows = timing_table(TIMING_SIZES, TIMING_SEEDS)
+    return {
+        "p": P_FOR_TIMING,
+        "seeds": TIMING_SEEDS,
+        "exact_time_limit_seconds": EXACT_TIME_LIMIT_SECONDS,
+        "rows": rows,
+    }
+
+
+
+def export_night_before():
+    """The night-before demo on the 6-family example, and simulated nights on the sweep's pools."""
+    story = night_before_story()
+
+    print(f"Night before: {NIGHTS} simulated nights per pool and p, on {SWEEP_POOLS} pools...")
+    pools = []
+    for seed in range(SWEEP_POOLS):
+        pools.append(make_pool(SWEEP_FAMILIES, seed))
+    rows = night_before_table(pools, NIGHT_P_VALUES, IlpSolver(), NIGHTS, NIGHTS_SEED)
+
+    biggest_gap = 0.0
+    for row in rows:
+        biggest_gap = max(biggest_gap, abs(row["difference"]))
+    print(f"  simulated vs formula: biggest gap {biggest_gap:.3f} transplants per pool")
+
+    # JSON keys must be text, so turn {0: 155, 2: 321, ...} into a list of pairs.
+    histogram = []
+    for transplants in sorted(story["nights_with"]):
+        histogram.append({"transplants": transplants, "nights": story["nights_with"][transplants]})
+    story["nights_with"] = histogram
+
+    return {
+        "story": story,
+        "families": SWEEP_FAMILIES,
+        "pools": SWEEP_POOLS,
+        "nights": NIGHTS,
+        "rows": rows,
+        "biggest_gap": biggest_gap,
+    }
+
+
 if __name__ == "__main__":
     results = {
         "sweep": export_sweep(),
         "comparison": export_comparison(),
         "left_out": export_left_out(),
         "realistic": export_realistic(),
+        "backup": export_backup(),
+        "timing": export_timing(),
+        "night_before": export_night_before(),
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 

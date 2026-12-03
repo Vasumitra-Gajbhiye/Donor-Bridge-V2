@@ -12,8 +12,11 @@ and how many O patients can never be matched because there are too few O donors.
 Then it checks how much the answer depends on our tissue chance: it re-runs the sweep
 with fewer arrows between families (sparser pools) and prints p* for each.
 
-Last, it repeats the sweep on realistic pools (make_realistic_pool in pool.py), to show
+Then it repeats the sweep on realistic pools (make_realistic_pool in pool.py), to show
 how much the answer depends on how the pools are built.
+
+Then it counts back-ups: a 3-way ring whose hidden 2-way swap can still go ahead if
+one family drops out (ring_value_with_backup in rings.py).
 
 It also saves results/run_metadata.json (what was run, with which versions), so anyone
 can reproduce our numbers, and can print a table of how the answer changes with pool size.
@@ -31,7 +34,7 @@ from pool import make_pool, make_realistic_pool, INDIA_BLOOD_MIX, o_donor_shortf
 from rings import find_rings, families_left_out, count_blood_pair_types, plan_value
 from ilp import IlpSolver
 from sweep import (run_sweep, print_table, find_crossover, save_chart, print_count_band,
-                   crossover_from_gain_at_one)
+                   crossover_from_gain_at_one, run_backup_sweep, find_backup_crossover)
 
 P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 CHART_PATH = "results/sweep.png"
@@ -389,6 +392,16 @@ def save_run_metadata(path, n_families, n_pools, seconds_taken, rows, crossover)
         json.dump(metadata, file, indent=2)
 
 
+def print_backup_table(rows):
+    """Print one line per p: 2-way only, 3-way with back-ups, and the gain (in percent)."""
+    print("   p    two_way   3way_with_backup   gain_with_backup")
+    for row in rows:
+        print(f"{row['p']:4.1f}   "
+              f"{row['two_way']:8.2f}   "
+              f"{row['three_with_backup']:16.2f}   "
+              f"{row['gain_with_backup']:15.1f}%")
+
+
 def main(n_families, n_pools):
     start_time = time.time()
 
@@ -466,6 +479,23 @@ def main(n_families, n_pools):
     save_run_metadata(METADATA_PATH, n_families, n_pools, seconds_taken, rows, crossover)
     print()
     print(f"Run details saved to {METADATA_PATH} (took {seconds_taken:.0f} s)")
+
+    # 10. Back-ups: a 3-way ring often hides a 2-way swap that can go ahead if the ring fails.
+    # Only the 3-way side gets this second chance, so it flatters 3-way rings (an extra column).
+    print()
+    print("Running the sweep again, counting each 3-way ring's back-up swap...")
+    print()
+    backup_rows = run_backup_sweep(pools, P_VALUES, IlpSolver())
+    print_backup_table(backup_rows)
+    print()
+
+    backup_crossover = find_backup_crossover(backup_rows)
+    if backup_crossover is None:
+        print(f"WITH BACK-UPS: 3-way rings add at least 5% at every p we tried "
+              f"(down to p = {P_VALUES[-1]}).")
+    else:
+        print(f"WITH BACK-UPS: 3-way rings are worth it only while p is above about "
+              f"{backup_crossover:.2f}.")
 
 
 if __name__ == "__main__":

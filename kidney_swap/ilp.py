@@ -12,7 +12,7 @@ so it is the one we use for big pools of 100 families.
 
 import pulp
 
-from rings import ring_value
+from rings import ring_value, ring_value_with_backup
 
 
 class IlpSolver:
@@ -107,6 +107,52 @@ class IlpSolver:
         problem += pulp.lpSum(score_parts)
 
         # Same rule as solve(): each family in at most one chosen ring.
+        rings_of_family = {}
+        for k in range(len(rings)):
+            for family_id in rings[k]:
+                if family_id not in rings_of_family:
+                    rings_of_family[family_id] = []
+                rings_of_family[family_id].append(ring_is_taken[k])
+        for family_id in rings_of_family:
+            problem += pulp.lpSum(rings_of_family[family_id]) <= 1
+
+        problem.solve(pulp.HiGHS(msg=False))
+
+        # Guard: only trust the answer if the solver says it is the best possible one.
+        status = pulp.LpStatus[problem.status]
+        if status != "Optimal":
+            raise RuntimeError(f"The ILP solver did not find the best plan (status: {status}).")
+
+        plan = []
+        for k in range(len(rings)):
+            if ring_is_taken[k].value() > 0.5:
+                plan.append(rings[k])
+        return plan
+
+    def solve_with_backup(self, rings, p, arrows):
+        """Like solve, but each ring is scored with ring_value_with_backup (back-ups count).
+
+        arrows is pool.arrows: it tells us which back-arcs exist.
+        This repeats most of solve on purpose: one clear method per job, no flag arguments.
+        """
+        if len(rings) == 0:
+            return []
+
+        problem = pulp.LpProblem("pick_rings_with_backup", pulp.LpMaximize)
+
+        # One yes/no variable per ring: 1 means "take ring k", 0 means "skip ring k".
+        ring_is_taken = []
+        for k in range(len(rings)):
+            variable = pulp.LpVariable(f"ring_{k}", cat="Binary")
+            ring_is_taken.append(variable)
+
+        # The score: the only change from solve. Each ring is worth its value WITH back-ups.
+        score_parts = []
+        for k in range(len(rings)):
+            score_parts.append(ring_value_with_backup(rings[k], p, arrows) * ring_is_taken[k])
+        problem += pulp.lpSum(score_parts)
+
+        # Same rule as solve: each family is in at most one ring we take.
         rings_of_family = {}
         for k in range(len(rings)):
             for family_id in rings[k]:
