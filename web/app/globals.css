@@ -157,6 +157,27 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .step.flip .step-visual { order: -1; }
 /* The button at the bottom of each home card (a link styled like .text-btn). */
 .card-btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
+
+/* ---------- problem statement page ---------- */
+/* Each block is text on the left and a glass panel on the right, one under the other. */
+.ps-page { display: grid; align-content: start; }
+.ps-block { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(28px, 5vh, 56px) 0; border-top: 1px solid var(--line); }
+.view-head + .ps-block { border-top: 0; padding-top: 8px; }
+.ps-text { display: grid; gap: 16px; align-content: center; justify-items: start; }
+.ps-heading { font: 300 clamp(28px, 3vw, 44px)/1.05 var(--display); letter-spacing: -0.03em; margin: 0; max-width: 18ch; }
+.ps-line { font: 300 clamp(16px, 1.2vw, 19px)/1.55 var(--display); color: var(--ink-2); margin: 0; max-width: 48ch; }
+.ps-question { font: 300 clamp(26px, 2.6vw, 40px)/1.2 var(--display); letter-spacing: -0.02em; margin: 0; max-width: 22ch; padding-left: 18px; border-left: 2px solid var(--red); }
+.ps-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.ps-visual { overflow: visible; }
+/* A big number with a small line under it (the India numbers). */
+.ps-stat { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.ps-stat:first-child { border-top: 0; padding-top: 0; }
+.ps-stat b { font: 200 clamp(40px, 4.4vw, 64px)/0.95 var(--display); letter-spacing: -0.04em; }
+/* One row of the timeline: the date on the left, what happened on the right. */
+.ps-event { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+.ps-event:first-child { border-top: 0; padding-top: 0; }
+.ps-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; font: 300 15px/1.5 var(--display); color: var(--ink-2); }
+.ps-sources { font: 400 11px/1.5 var(--display); letter-spacing: 0.02em; color: var(--ink-4); margin: 0; padding: 18px 0 8px; border-top: 1px solid var(--line); max-width: 110ch; }
 .story-svg { width: 100%; height: auto; max-height: 56vh; overflow: visible; }
 .story-svg .node { fill: rgba(255, 255, 255, 0.035); stroke: var(--ink-2); stroke-width: 1.5; }
 .story-svg .node.patient { stroke: var(--ink); }
@@ -431,6 +452,8 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .step.flip { grid-template-columns: minmax(0, 1fr); }
   .step.flip .step-visual { order: 0; }
   .step-visual { min-height: 0; }
+  .ps-block { grid-template-columns: minmax(0, 1fr); }
+  .ps-event { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .risk-row { grid-template-columns: minmax(0, 1fr) auto; }
   .risk-bar { grid-column: 1 / -1; grid-row: 2; }
   #home-carousel { height: 360px; }
