@@ -9,13 +9,16 @@ and find the p below which 3-way rings stop being worth it (gain under 5%).
 It also shows who is left out: which families get no transplant under the best plan,
 and how many O patients can never be matched because there are too few O donors.
 
-Last, it checks how much the answer depends on our tissue chance: it re-runs the sweep
+Then it checks how much the answer depends on our tissue chance: it re-runs the sweep
 with fewer arrows between families (sparser pools) and prints p* for each.
+
+Last, it repeats the sweep on realistic pools (make_realistic_pool in pool.py), to show
+how much the answer depends on how the pools are built.
 """
 
 import os
 
-from pool import make_pool, o_donor_shortfall, TISSUE_PASS_CHANCE
+from pool import make_pool, make_realistic_pool, INDIA_BLOOD_MIX, o_donor_shortfall, TISSUE_PASS_CHANCE
 from rings import find_rings, families_left_out, count_blood_pair_types
 from ilp import IlpSolver
 from sweep import run_sweep, print_table, find_crossover, save_chart
@@ -217,6 +220,20 @@ def print_left_out(summary):
               f"O patient + non-O donor: {averages['o_with_non_o_donor_share']:4.1f}% of those left out")
 
 
+def realistic_sweep(n_families, n_pools, solver):
+    """Run the sweep on realistic pools (make_realistic_pool) instead of make_pool pools.
+
+    In these pools some patients are highly sensitised and very hard to match, as in
+    real programmes. compare_solvers.saidman_benchmark shows they match a published study.
+    We use the Indian blood mix and the same seeds 0, 1, 2, ... as the main sweep.
+    Returns the rows from run_sweep, so main() can print them and web/export_results.py can save them.
+    """
+    realistic_pools = []
+    for seed in range(n_pools):
+        realistic_pools.append(make_realistic_pool(n_families, seed, INDIA_BLOOD_MIX))
+    return run_sweep(realistic_pools, P_VALUES, solver)
+
+
 def main(n_families, n_pools):
     # 1. Make the random pools. Seed 0, 1, 2, ... so every run gives the same pools.
     print(f"Making {n_pools} pools of {n_families} families each...")
@@ -261,6 +278,22 @@ def main(n_families, n_pools):
     print("The sparser the pool (fewer arrows), the more 3-way rings are worth, "
           "so p* goes down.")
 
+    # 8. The same sweep on realistic pools, where some patients are very hard to match.
+    print()
+    print(f"Running the same sweep on {n_pools} realistic (Saidman-style, Indian blood mix) pools...")
+    print()
+    realistic_rows = realistic_sweep(n_families, n_pools, IlpSolver())
+    print_table(realistic_rows)
+    print()
+
+    realistic_crossover = find_crossover(realistic_rows)
+    if realistic_crossover is None:
+        print(f"REALISTIC POOLS: 3-way rings add at least 5% at every p we tried "
+              f"(down to p = {P_VALUES[-1]}).")
+    else:
+        print(f"REALISTIC POOLS: 3-way rings are worth it only while p is above about "
+              f"{realistic_crossover:.2f}.")
+
 
 if __name__ == "__main__":
-    main(100, 20)      # about a minute
+    main(100, 20)      # about a minute or two

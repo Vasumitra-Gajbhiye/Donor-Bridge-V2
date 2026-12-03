@@ -6,6 +6,7 @@ So this script runs:
   1. the sweep from main.py (same pools, same p values, same solver), and
   2. the Exact vs ILP comparison from compare_solvers.py,
   3. who is left out (the same summary main.py prints), plus one pool family by family,
+  4. the realistic-pool benchmark from compare_solvers.py and the realistic sweep from main.py,
 and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
@@ -30,7 +31,8 @@ from rings import find_rings, plan_value, families_left_out
 from exact import ExactSolver
 from ilp import IlpSolver
 from sweep import run_sweep, find_crossover
-from main import left_out_summary
+from main import left_out_summary, realistic_sweep
+from compare_solvers import saidman_benchmark
 
 # The same settings as main.py, so the page shows the same answer as the talk.
 SWEEP_FAMILIES = 100
@@ -41,6 +43,9 @@ SWEEP_P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 COMPARE_POOLS = 100
 COMPARE_FAMILIES = 10
 COMPARE_P_VALUES = [1.0, 0.7]
+
+# The same setting as compare_solvers.py's saidman_benchmark run.
+BENCHMARK_POOLS = 100
 
 OUTPUT_PATH = os.path.join(THIS_FOLDER, "data", "results.json")
 
@@ -144,11 +149,33 @@ def export_left_out():
     return summary
 
 
+def export_realistic():
+    """Realistic (Saidman-style) pools: the benchmark against the paper, and the sweep."""
+    print(f"Realistic pools: benchmark on {BENCHMARK_POOLS} pools per row...")
+    benchmark_rows = saidman_benchmark(BENCHMARK_POOLS)
+
+    print(f"Realistic pools: sweep on {SWEEP_POOLS} pools of {SWEEP_FAMILIES} families...")
+    rows = realistic_sweep(SWEEP_FAMILIES, SWEEP_POOLS, IlpSolver())
+    crossover = find_crossover(rows)
+    print(f"  crossover p = {crossover}")
+
+    return {
+        "benchmark_pools": BENCHMARK_POOLS,
+        "benchmark": benchmark_rows,
+        "families": SWEEP_FAMILIES,
+        "pools": SWEEP_POOLS,
+        "blood_mix": "India",
+        "rows": rows,
+        "crossover": crossover,
+    }
+
+
 if __name__ == "__main__":
     results = {
         "sweep": export_sweep(),
         "comparison": export_comparison(),
         "left_out": export_left_out(),
+        "realistic": export_realistic(),
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 

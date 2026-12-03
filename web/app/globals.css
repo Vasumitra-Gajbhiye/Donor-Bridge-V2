@@ -374,6 +374,18 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .detail-table { display: grid; grid-template-columns: auto 1fr 1fr; }
 .detail-table > * { padding: 10px 0; border-top: 1px solid var(--line); }
 .detail-table b { font: 300 20px/1 var(--display); letter-spacing: -0.02em; text-align: right; }
+/* Realistic page: our pools vs the published table, and the gain at each p */
+.bench-wrap { overflow-x: auto; scrollbar-width: thin; }
+.bench-table { width: 100%; border-collapse: collapse; }
+.bench-table th, .bench-table td { padding: 11px 4px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.bench-table th { letter-spacing: 0.12em; }
+.bench-table th:first-child, .bench-table td:first-child { text-align: left; }
+.bench-table td { font: 300 17px/1 var(--display); letter-spacing: -0.02em; }
+.bench-note { font: 300 14px/1.5 var(--display); color: var(--ink-2); margin: 0; }
+.bench-table td.paper { color: var(--ink-3); }
+.key-row { display: flex; gap: 18px; }
+.gain-pair { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.gain-pair .pair-bar { grid-template-columns: 5ch minmax(0, 1fr) 6ch; }
 .empty-note { display: grid; gap: 10px; align-content: center; justify-items: start; height: 100%; }
 .empty-note code { font: 400 12.5px/1.5 var(--mono); color: var(--ink-2); padding: 8px 10px; border: 1px solid var(--line-2); overflow-wrap: anywhere; }
 

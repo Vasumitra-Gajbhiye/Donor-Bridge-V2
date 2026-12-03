@@ -54,7 +54,7 @@
   ],
   "crossover": 0.8225806451612895,
   "threshold": 5.0,
-  "seconds": 20.690811157226562
+  "seconds": 21.98523497581482
  },
  "comparison": {
   "families": 10,
@@ -2516,5 +2516,98 @@
    ]
   }
  },
- "made_at": "2026-12-03 18:32"
+ "realistic": {
+  "benchmark_pools": 100,
+  "benchmark": [
+   {
+    "blood_mix": "US",
+    "n_families": 25,
+    "two_way": 8.96,
+    "three_way": 11.59,
+    "gain": 29.352678571428555,
+    "paper_two_way": 8.86,
+    "paper_three_way": 11.272,
+    "paper_gain": 27.223476297968407
+   },
+   {
+    "blood_mix": "US",
+    "n_families": 100,
+    "two_way": 50.08,
+    "three_way": 59.88,
+    "gain": 19.568690095846655,
+    "paper_two_way": 49.768,
+    "paper_three_way": 59.78,
+    "paper_gain": 20.11734447837968
+   },
+   {
+    "blood_mix": "India",
+    "n_families": 25,
+    "two_way": 8.64,
+    "three_way": 11.03,
+    "gain": 27.66203703703702
+   },
+   {
+    "blood_mix": "India",
+    "n_families": 100,
+    "two_way": 49.9,
+    "three_way": 60.89,
+    "gain": 22.02404809619239
+   }
+  ],
+  "families": 100,
+  "pools": 20,
+  "blood_mix": "India",
+  "rows": [
+   {
+    "p": 1.0,
+    "two_way": 51.6,
+    "three_by_count": 61.85,
+    "three_by_expected": 61.85,
+    "gain_by_count": 19.864341085271317,
+    "gain_by_expected": 19.864341085271317
+   },
+   {
+    "p": 0.9,
+    "two_way": 41.796,
+    "three_by_count": 46.22265,
+    "three_by_expected": 47.70495,
+    "gain_by_count": 10.591085271317835,
+    "gain_by_expected": 14.1375968992248
+   },
+   {
+    "p": 0.8,
+    "two_way": 33.024000000000015,
+    "three_by_count": 33.459200000000024,
+    "three_by_expected": 35.85280000000002,
+    "gain_by_count": 1.3178294573643674,
+    "gain_by_expected": 8.565891472868238
+   },
+   {
+    "p": 0.7,
+    "two_way": 25.284000000000006,
+    "three_by_count": 23.27255,
+    "three_by_expected": 26.045950000000005,
+    "gain_by_count": -7.955426356589173,
+    "gain_by_expected": 3.013565891472863
+   },
+   {
+    "p": 0.6,
+    "two_way": 18.576,
+    "three_by_count": 15.375599999999995,
+    "three_by_expected": 18.770400000000002,
+    "gain_by_count": -17.228682170542665,
+    "gain_by_expected": 1.0465116279069857
+   },
+   {
+    "p": 0.5,
+    "two_way": 12.9,
+    "three_by_count": 9.48125,
+    "three_by_expected": 13.0125,
+    "gain_by_count": -26.50193798449613,
+    "gain_by_expected": 0.8720930232558056
+   }
+  ],
+  "crossover": 0.7357766143106457
+ },
+ "made_at": "2026-12-03 18:39"
 }
