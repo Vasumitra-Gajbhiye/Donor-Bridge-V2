@@ -14,22 +14,39 @@ with fewer arrows between families (sparser pools) and prints p* for each.
 
 Last, it repeats the sweep on realistic pools (make_realistic_pool in pool.py), to show
 how much the answer depends on how the pools are built.
+
+It also saves results/run_metadata.json (what was run, with which versions), so anyone
+can reproduce our numbers, and can print a table of how the answer changes with pool size.
 """
 
+import json
 import os
+import platform
+import subprocess
+import time
+from datetime import datetime
+from importlib.metadata import version
 
 from pool import make_pool, make_realistic_pool, INDIA_BLOOD_MIX, o_donor_shortfall, TISSUE_PASS_CHANCE
-from rings import find_rings, families_left_out, count_blood_pair_types
+from rings import find_rings, families_left_out, count_blood_pair_types, plan_value
 from ilp import IlpSolver
 from sweep import (run_sweep, print_table, find_crossover, save_chart, print_count_band,
                    crossover_from_gain_at_one)
 
 P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 CHART_PATH = "results/sweep.png"
+METADATA_PATH = "results/run_metadata.json"
 
 # Arrow chances for the sensitivity table. 0.89 is our usual model. Lower values mean
 # fewer arrows, like a pool where many patients are highly sensitised.
 ARROW_PASS_CHANCES = [0.89, 0.7, 0.5]
+
+# Pool sizes for the pool-size table: one hospital (10, 20), a big city (50),
+# our main experiment (100) and a national pool (200).
+# Small pools vary a lot from seed to seed, so we need many of them for a steady average.
+# Bigger pools are slower to solve (about 5 to 9 seconds each at 200 families), so we use fewer of them.
+POOL_SIZES = [10, 20, 50, 100, 200]
+POOLS_PER_SIZE = {10: 1000, 20: 1000, 50: 500, 100: 100, 200: 20}
 
 
 def arrow_share(pool):
@@ -235,7 +252,146 @@ def realistic_sweep(n_families, n_pools, solver):
     return run_sweep(realistic_pools, P_VALUES, solver)
 
 
+def pool_size_table(sizes, pools_per_size):
+    """For each pool size, print 2-way and 3-way transplants at p = 1, the gain, and p* from the formula.
+
+    sizes is a list like [10, 20, 50, 100, 200].
+    pools_per_size is a dict: for each size, how many pools to make (seeds 0, 1, 2, ...).
+    Returns one row (a dict) per size, in the same order as sizes.
+
+    We only need to solve at p = 1, because the 3-way gain follows a straight line
+    (see crossover_from_gain_at_one in sweep.py). That makes this table quick to run.
+    """
+    solver = IlpSolver()
+    rows = []
+
+    print(" families   pools   2-way   3-way   2-way per 100   3-way per 100     gain      p*")
+
+    for n in sizes:
+        number_of_pools = pools_per_size[n]
+        two_way_total = 0.0
+        three_way_total = 0.0
+
+        for seed in range(number_of_pools):
+            pool = make_pool(n, seed)
+            rings = find_rings(pool, 3)
+
+            # Keep only the 2-way swaps, for the "2-way only" policy.
+            two_way_rings = []
+            for ring in rings:
+                if len(ring) == 2:
+                    two_way_rings.append(ring)
+
+            two_way_plan = solver.solve(two_way_rings, 1.0)
+            three_way_plan = solver.solve(rings, 1.0)
+
+            two_way_total = two_way_total + plan_value(two_way_plan, 1.0)
+            three_way_total = three_way_total + plan_value(three_way_plan, 1.0)
+
+        two_way = two_way_total / number_of_pools
+        three_way = three_way_total / number_of_pools
+
+        # Transplants per 100 families, so pools of different sizes can be compared fairly.
+        two_way_per_100 = two_way / n * 100
+        three_way_per_100 = three_way / n * 100
+
+        # Same gain formula as run_sweep. If 2-way gets nothing we cannot divide by it.
+        if two_way == 0:
+            gain = 0
+        else:
+            gain = (three_way - two_way) / two_way * 100
+
+        crossover = crossover_from_gain_at_one(gain)
+        if crossover is None:
+            crossover_text = "never"
+        else:
+            crossover_text = f"{crossover:.3f}"
+
+        print(f"{n:9d}   {number_of_pools:5d}   {two_way:5.1f}   {three_way:5.1f}   "
+              f"{two_way_per_100:13.1f}   {three_way_per_100:13.1f}   {gain:5.1f}%   {crossover_text:>5}")
+
+        row = {
+            "n_families": n,
+            "n_pools": number_of_pools,
+            "two_way": two_way,
+            "three_way": three_way,
+            "two_way_per_100": two_way_per_100,
+            "three_way_per_100": three_way_per_100,
+            "gain_at_one": gain,
+            "crossover_p": crossover,
+        }
+        rows.append(row)
+
+    return rows
+
+
+def get_git_commit():
+    """Return the git commit our code is at, and whether there are uncommitted changes.
+
+    Returns a pair: (commit, has_uncommitted_changes).
+    If git is not installed or this is not a git folder, the commit is "unknown".
+    """
+    # Run git in the folder this file is in, so it works whatever folder we were started from.
+    this_folder = os.path.dirname(os.path.abspath(__file__))
+
+    try:
+        commit_result = subprocess.run(["git", "rev-parse", "HEAD"],
+                                       cwd=this_folder, capture_output=True, text=True)
+        status_result = subprocess.run(["git", "status", "--porcelain"],
+                                       cwd=this_folder, capture_output=True, text=True)
+    except FileNotFoundError:
+        # git is not installed on this computer.
+        return "unknown", None
+
+    if commit_result.returncode != 0:
+        # git is installed, but this folder is not part of a git repository.
+        return "unknown", None
+
+    commit = commit_result.stdout.strip()
+    # "git status --porcelain" prints one line per changed file, and nothing if everything is committed.
+    has_uncommitted_changes = status_result.stdout.strip() != ""
+    return commit, has_uncommitted_changes
+
+
+def save_run_metadata(path, n_families, n_pools, seconds_taken, rows, crossover):
+    """Save everything needed to reproduce this run to a JSON file at path.
+
+    That is: the seeds, the pool size, the p values, the git commit, the Python and
+    library versions, the date, how long it took, and the results themselves.
+    """
+    commit, has_uncommitted_changes = get_git_commit()
+
+    # The seeds are 0, 1, 2, ... n_pools - 1 (see step 1 of main).
+    seeds = []
+    for seed in range(n_pools):
+        seeds.append(seed)
+
+    metadata = {
+        "command": f"uv run python kidney_swap/main.py   (main({n_families}, {n_pools}))",
+        "n_families": n_families,
+        "n_pools": n_pools,
+        "seeds": seeds,
+        "p_values": P_VALUES,
+        "threshold_percent": 5.0,
+        "git_commit": commit,
+        "git_has_uncommitted_changes": has_uncommitted_changes,
+        "python_version": platform.python_version(),
+        "pulp_version": version("pulp"),
+        "highspy_version": version("highspy"),
+        "date": datetime.now().isoformat(timespec="seconds"),
+        "seconds_taken": round(seconds_taken, 1),
+        "crossover_p": crossover,
+        "rows": rows,
+    }
+
+    # indent=2 puts each item on its own line, so the file is easy to read.
+    with open(path, "w") as file:
+        json.dump(metadata, file, indent=2)
+
+
 def main(n_families, n_pools):
+    start_time = time.time()
+
     # 1. Make the random pools. Seed 0, 1, 2, ... so every run gives the same pools.
     print(f"Making {n_pools} pools of {n_families} families each...")
     pools = []
@@ -305,6 +461,19 @@ def main(n_families, n_pools):
         print(f"REALISTIC POOLS: 3-way rings are worth it only while p is above about "
               f"{realistic_crossover:.2f}.")
 
+    # 9. Save what we ran (seeds, versions, git commit, ...) so the headline numbers can be reproduced.
+    seconds_taken = time.time() - start_time
+    save_run_metadata(METADATA_PATH, n_families, n_pools, seconds_taken, rows, crossover)
+    print()
+    print(f"Run details saved to {METADATA_PATH} (took {seconds_taken:.0f} s)")
+
 
 if __name__ == "__main__":
     main(100, 20)      # about a minute or two
+
+    # How does the answer change with pool size? (one hospital -> national pool)
+    # This takes about 6 minutes, mostly the 200-family pools. Comment these lines out
+    # if you only want the headline answer above.
+    print()
+    print("How the answer changes with pool size (all tests pass, p = 1; p* from the formula):")
+    pool_size_table(POOL_SIZES, POOLS_PER_SIZE)
