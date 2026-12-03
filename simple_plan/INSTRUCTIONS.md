@@ -198,6 +198,21 @@ def make_pool(n, seed):
 
 Why tissue matters: without it, no 3-way ring can ever form, because only O donors can reach O patients.
 
+### Extra: two tissue chances (upgrade B3)
+
+The tissue chance does two different jobs, so it is split in two:
+
+```python
+OWN_PAIR_TISSUE_PASS_CHANCE = 0.89   # own donor -> own patient: decides who JOINS the pool
+TISSUE_PASS_CHANCE = 0.89            # donor of i -> patient of j: decides which ARROWS exist
+
+def make_pool(n, seed, arrow_pass_chance=TISSUE_PASS_CHANCE):
+    # the "who joins" test uses OWN_PAIR_TISSUE_PASS_CHANCE
+    # the arrow test uses arrow_pass_chance
+```
+
+`make_pool(n, seed)` gives exactly the same pools as before. `make_pool(n, seed, 0.5)` keeps the same families but draws fewer arrows (a sparser pool, like one with many highly sensitised patients). Changing the single old constant instead would also change who joins, which mixes up two effects.
+
 ---
 
 ## `greedy.py` (Heuristics)
@@ -301,11 +316,14 @@ def main(n_families, n_pools):
     # 3. print_table(rows)
     # 4. print("ANSWER: ...") using find_crossover(rows)
     # 5. os.makedirs("results", exist_ok=True); save_chart(rows, "results/sweep.png")
+    # 6. tissue_sensitivity_table(ARROW_PASS_CHANCES, n_families, n_pools)   (upgrade B3)
     ...
 
 if __name__ == "__main__":
     main(100, 20)      # about a minute
 ```
+
+Upgrade B3 adds `tissue_sensitivity_table(arrow_pass_chances, n_families, n_pools)`. For each arrow chance in `ARROW_PASS_CHANCES = [0.89, 0.7, 0.5]` it makes the same seeds with `make_pool(n, seed, arrow_pass_chance)`, runs the sweep, and prints one line: the share of possible arrows that exist, 2-way and 3-way at p = 1, the gain, and p\*. With 100 families and 20 pools it prints p\* of about 0.82, 0.78 and 0.74: the sparser the pool, the more 3-way rings are worth.
 
 ---
 
