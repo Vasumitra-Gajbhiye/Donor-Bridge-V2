@@ -8,6 +8,7 @@ So this script runs:
   3. who is left out (the same summary main.py prints), plus one pool family by family,
   4. the realistic-pool benchmark from compare_solvers.py and the realistic sweep from main.py,
   5. the sweep with back-ups (back-arcs) counted, from sweep.py,
+  6. how long Greedy, Exact and the ILP take as pools grow, from timing.py,
 and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
@@ -34,6 +35,7 @@ from ilp import IlpSolver
 from sweep import run_sweep, find_crossover, run_backup_sweep, find_backup_crossover
 from main import left_out_summary, realistic_sweep
 from compare_solvers import saidman_benchmark
+from timing import timing_table, SIZES as TIMING_SIZES, SEEDS as TIMING_SEEDS, P_FOR_TIMING, EXACT_TIME_LIMIT_SECONDS
 
 # The same settings as main.py, so the page shows the same answer as the talk.
 SWEEP_FAMILIES = 100
@@ -190,6 +192,18 @@ def export_backup():
     }
 
 
+def export_timing():
+    """How long each solver takes as pools grow (the same run as timing.py)."""
+    print(f"Timing: pools of {TIMING_SIZES[0]} to {TIMING_SIZES[-1]} families...")
+    rows = timing_table(TIMING_SIZES, TIMING_SEEDS)
+    return {
+        "p": P_FOR_TIMING,
+        "seeds": TIMING_SEEDS,
+        "exact_time_limit_seconds": EXACT_TIME_LIMIT_SECONDS,
+        "rows": rows,
+    }
+
+
 if __name__ == "__main__":
     results = {
         "sweep": export_sweep(),
@@ -197,6 +211,7 @@ if __name__ == "__main__":
         "left_out": export_left_out(),
         "realistic": export_realistic(),
         "backup": export_backup(),
+        "timing": export_timing(),
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 
