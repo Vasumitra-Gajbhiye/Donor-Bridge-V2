@@ -1,7 +1,7 @@
 "use client";
 
 // LineChart.jsx: a small line chart, drawn the same way as the chart on the Sweep page.
-// Used by the Back-ups page.
+// Used by the Back-ups and Big-O pages.
 //
 // Props:
 //   series      a list of lines: { key, name, colour, dashed, points: [{ x, y }, ...] }

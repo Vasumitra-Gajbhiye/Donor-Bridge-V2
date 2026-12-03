@@ -13,6 +13,7 @@ It is a [Next.js](https://nextjs.org) site, hosted on Vercel.
 | `/left-out` | Who gets no transplant: one square per family of a 100-family pool, 2-way vs 3-way, and the O-donor bound (most left-out families are O patients with non-O donors). |
 | `/realistic` | Realistic (Saidman-style) pools: our transplant counts next to the published Saidman et al. (2006) Table 6, and how the crossover p moves when some patients are highly sensitised. |
 | `/backups` | Back-ups inside 3-way rings: the 3-way gain at each p when a failed ring can fall back to its hidden 2-way swap, next to the headline gain. |
+| `/timing` | Big-O meets reality: milliseconds per solve for Greedy, Exact and the ILP as pools grow from 10 to 100 families (log scale), and where Exact becomes too slow. |
 
 Old links like `/#lab` still work: they jump to `/lab`.
 
@@ -39,7 +40,7 @@ After that, every push to `main` goes live, and every pull request gets its own 
 | File | What it is |
 | --- | --- |
 | `app/layout.jsx` | The frame around every page: title, fonts, and `Shell` |
-| `app/page.jsx`, `app/demo/`, `app/lab/`, `app/sweep/`, `app/proof/`, `app/left-out/`, `app/realistic/`, `app/backups/` | One file per page |
+| `app/page.jsx`, `app/demo/`, `app/lab/`, `app/sweep/`, `app/proof/`, `app/left-out/`, `app/realistic/`, `app/backups/`, `app/timing/` | One file per page |
 | `app/globals.css` | The look of the whole site |
 | `components/Shell.jsx` | What stays on screen between pages: intro, top bar, turning pool behind the glass, tooltip |
 | `components/View.jsx` | The box each page sits in; shows it (and plays its entrance) once the intro has gone |
@@ -54,8 +55,8 @@ After that, every push to `main` goes live, and every pull request gets its own 
 | `lib/results.js` | Reads `data/results.json` for the pages |
 | `public/models/kidney-shell.glb` | The outside (shell, adrenal gland, vessels, ureter): "Kidney" by lissiecowley on Sketchfab, CC BY-NC 4.0. Non-commercial use only; credited on the page |
 | `public/models/kidney-right.glb` | The inside (renal pyramids): NIH Human Reference Atlas, right kidney v1.3, CC BY 4.0; credited on the page |
-| `export_results.py` | Runs the real sweep, comparison, left-out summary, realistic-pool benchmark and back-up sweep in Python and saves them to `data/results.json` |
-| `data/results.json` | The saved numbers the Home, Sweep, Proof, Left-out, Realistic and Back-ups pages show |
+| `export_results.py` | Runs the real sweep, comparison, left-out summary, realistic-pool benchmark, back-up sweep and solver timings in Python and saves them to `data/results.json` |
+| `data/results.json` | The saved numbers the Home, Sweep, Proof, Left-out, Realistic, Back-ups and Big-O pages show |
 
 three.js is pinned to 0.147.0 (the version the glass kidney was made with). Newer versions renamed
 parts the kidney's shaders use, so update it only together with `lib/KidneyScene.js`.

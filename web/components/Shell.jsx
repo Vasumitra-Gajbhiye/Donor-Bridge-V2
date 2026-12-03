@@ -25,7 +25,8 @@ const PAGES = [
   { path: "/proof", label: "Proof" },
   { path: "/left-out", label: "Left out" },
   { path: "/realistic", label: "Realistic" },
-  { path: "/backups", label: "Back-ups" }
+  { path: "/backups", label: "Back-ups" },
+  { path: "/timing", label: "Big-O" }
 ];
 
 const ReadyContext = createContext(false);
