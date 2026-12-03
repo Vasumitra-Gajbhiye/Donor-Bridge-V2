@@ -10,6 +10,17 @@ BLOOD_GROUPS = ["O", "A", "B", "AB"]
 INDIA_BLOOD_MIX = {"O": 0.3712, "A": 0.2288, "B": 0.3226, "AB": 0.0774}
 
 # docs/original_plan.md: unrelated-pair crossmatch is positive about 11% of the time.
+# This one number used to do two different jobs. They are now two constants:
+#
+# OWN_PAIR_TISSUE_PASS_CHANCE: the chance that a patient passes the tissue test with
+#   their OWN donor. It only decides who ENTERS the pool (a blood-compatible family
+#   joins only if this test fails).
+OWN_PAIR_TISSUE_PASS_CHANCE = 0.89
+
+# TISSUE_PASS_CHANCE: the chance that an arrow exists between two DIFFERENT families
+#   whose blood groups match. make_pool uses it unless you pass a different
+#   arrow_pass_chance. A lower value means fewer arrows (a sparser pool), like a pool
+#   with many highly sensitised patients.
 TISSUE_PASS_CHANCE = 0.89
 
 GIVES_TO = {
@@ -42,8 +53,14 @@ class Pool:
         self.arrows = arrows
 
 
-def make_pool(n, seed):
-    """Generate exactly n families that need an exchange, plus their arrows."""
+def make_pool(n, seed, arrow_pass_chance=TISSUE_PASS_CHANCE):
+    """Generate exactly n families that need an exchange, plus their arrows.
+
+    arrow_pass_chance is the chance that a blood-compatible arrow between two
+    different families also passes the tissue test. Leave it out to get the usual
+    pools. Changing it changes only the arrows, never which families join, so
+    make_pool(n, seed, 0.5) has the same families as make_pool(n, seed).
+    """
     if n < 0:
         raise ValueError("n must be zero or greater")
 
@@ -60,7 +77,7 @@ def make_pool(n, seed):
         # If blood works, a failed tissue test is also enough to need an exchange.
         if not can_give(donor, patient):
             families.append(Family(len(families) + 1, patient, donor))
-        elif rng.random() >= TISSUE_PASS_CHANCE:
+        elif rng.random() >= OWN_PAIR_TISSUE_PASS_CHANCE:
             families.append(Family(len(families) + 1, patient, donor))
 
     arrows = set()
@@ -69,7 +86,7 @@ def make_pool(n, seed):
             if family_i.id == family_j.id:
                 continue
             if can_give(family_i.donor_blood, family_j.patient_blood):
-                if rng.random() < TISSUE_PASS_CHANCE:
+                if rng.random() < arrow_pass_chance:
                     arrows.add((family_i.id, family_j.id))
 
     return Pool(families, arrows)
@@ -109,3 +126,8 @@ if __name__ == "__main__":
     print("Compatibility arrows:")
     print(sorted(example_pool.arrows))
     print("O patients who can never be matched:", o_donor_shortfall(example_pool))
+
+    # Same families, fewer arrows: only the arrow chance changes.
+    sparser_pool = make_pool(6, seed=1, arrow_pass_chance=0.5)
+    print("Arrows with arrow_pass_chance = 0.5:")
+    print(sorted(sparser_pool.arrows))

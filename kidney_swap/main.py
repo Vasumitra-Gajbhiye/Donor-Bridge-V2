@@ -8,17 +8,94 @@ and find the p below which 3-way rings stop being worth it (gain under 5%).
 
 It also shows who is left out: which families get no transplant under the best plan,
 and how many O patients can never be matched because there are too few O donors.
+
+Last, it checks how much the answer depends on our tissue chance: it re-runs the sweep
+with fewer arrows between families (sparser pools) and prints p* for each.
 """
 
 import os
 
-from pool import make_pool, o_donor_shortfall
+from pool import make_pool, o_donor_shortfall, TISSUE_PASS_CHANCE
 from rings import find_rings, families_left_out, count_blood_pair_types
 from ilp import IlpSolver
 from sweep import run_sweep, print_table, find_crossover, save_chart
 
 P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 CHART_PATH = "results/sweep.png"
+
+# Arrow chances for the sensitivity table. 0.89 is our usual model. Lower values mean
+# fewer arrows, like a pool where many patients are highly sensitised.
+ARROW_PASS_CHANCES = [0.89, 0.7, 0.5]
+
+
+def arrow_share(pool):
+    """Return the share (0 to 1) of all possible arrows i -> j that exist in this pool.
+
+    "All possible" means every ordered pair of two different families.
+    The usual pool has about 25%. Real UK pools have about 7 to 10%.
+    """
+    number_of_families = len(pool.families)
+    possible_arrows = number_of_families * (number_of_families - 1)
+    if possible_arrows == 0:
+        return 0.0
+    return len(pool.arrows) / possible_arrows
+
+
+def tissue_sensitivity_table(arrow_pass_chances, n_families, n_pools):
+    """Re-run the whole experiment once for each arrow chance and print one line each.
+
+    Only the arrows change: the families in each pool stay the same, because
+    make_pool keeps "who joins" and "which arrows exist" as two separate chances.
+    So any change in p* comes from how dense the compatibility graph is.
+
+    Returns a list with one dict per arrow chance:
+    arrow_pass_chance, arrow_share, two_way, three_way, gain, crossover.
+    two_way, three_way and gain are at p = 1.0. crossover is None if the gain
+    never drops below 5% at the p values we try.
+    """
+    results = []
+
+    for arrow_pass_chance in arrow_pass_chances:
+        # Same seeds as the main experiment, only the arrow chance is different.
+        pools = []
+        for seed in range(n_pools):
+            pools.append(make_pool(n_families, seed, arrow_pass_chance))
+
+        # Average arrow share over the pools, to show how sparse they are.
+        total_share = 0.0
+        for pool in pools:
+            total_share = total_share + arrow_share(pool)
+        average_share = total_share / n_pools
+
+        rows = run_sweep(pools, P_VALUES, IlpSolver())
+
+        # rows[0] is p = 1.0, because P_VALUES starts at 1.0.
+        first_row = rows[0]
+        result = {
+            "arrow_pass_chance": arrow_pass_chance,
+            "arrow_share": average_share,
+            "two_way": first_row["two_way"],
+            "three_way": first_row["three_by_expected"],
+            "gain": first_row["gain_by_expected"],
+            "crossover": find_crossover(rows),
+        }
+        results.append(result)
+
+    # Print the table.
+    print("arrow chance   arrows exist   2-way at p=1   3-way at p=1   gain at p=1   p* (gain < 5%)")
+    for result in results:
+        if result["crossover"] is None:
+            crossover_text = f"below {P_VALUES[-1]}"
+        else:
+            crossover_text = f"{result['crossover']:.3f}"
+        print(f"{result['arrow_pass_chance']:12.2f}   "
+              f"{result['arrow_share'] * 100:11.1f}%   "
+              f"{result['two_way']:12.2f}   "
+              f"{result['three_way']:12.2f}   "
+              f"{result['gain']:10.1f}%   "
+              f"{crossover_text:>14}")
+
+    return results
 
 
 def count_o_patients_with_non_o_donors(families):
@@ -174,6 +251,15 @@ def main(n_families, n_pools):
     os.makedirs("results", exist_ok=True)
     save_chart(rows, CHART_PATH)
     print(f"Chart saved to {CHART_PATH}")
+
+    # 7. How much does the answer depend on our tissue chance?
+    # Same families, but fewer arrows between them (sparser pools).
+    print()
+    print(f"Tissue sensitivity: same families, arrow chance changed "
+          f"(usual model: {TISSUE_PASS_CHANCE})...")
+    tissue_sensitivity_table(ARROW_PASS_CHANCES, n_families, n_pools)
+    print("The sparser the pool (fewer arrows), the more 3-way rings are worth, "
+          "so p* goes down.")
 
 
 if __name__ == "__main__":
