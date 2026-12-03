@@ -10,6 +10,8 @@ It is a [Next.js](https://nextjs.org) site, hosted on Vercel.
 | `/lab` | Make any pool (same seed gives the same pool as `make_pool`), drag p, and watch 2-way, 3-way by count and 3-way by expected change live. |
 | `/sweep` | The headline result from `main.py` (100 families x 20 pools, ILP) and the crossover p. |
 | `/proof` | Exact vs ILP on 100 pools, plus a button that re-checks every pool with the browser's own copy of the code. |
+| `/left-out` | Who gets no transplant: one square per family of a 100-family pool, 2-way vs 3-way, and the O-donor bound (most left-out families are O patients with non-O donors). |
+| `/realistic` | Realistic (Saidman-style) pools: our transplant counts next to the published Saidman et al. (2006) Table 6, and how the crossover p moves when some patients are highly sensitised. |
 
 Old links like `/#lab` still work: they jump to `/lab`.
 
@@ -36,7 +38,7 @@ After that, every push to `main` goes live, and every pull request gets its own 
 | File | What it is |
 | --- | --- |
 | `app/layout.jsx` | The frame around every page: title, fonts, and `Shell` |
-| `app/page.jsx`, `app/demo/`, `app/lab/`, `app/sweep/`, `app/proof/` | One file per page |
+| `app/page.jsx`, `app/demo/`, `app/lab/`, `app/sweep/`, `app/proof/`, `app/left-out/`, `app/realistic/` | One file per page |
 | `app/globals.css` | The look of the whole site |
 | `components/Shell.jsx` | What stays on screen between pages: intro, top bar, turning pool behind the glass, tooltip |
 | `components/View.jsx` | The box each page sits in; shows it (and plays its entrance) once the intro has gone |
@@ -50,15 +52,15 @@ After that, every push to `main` goes live, and every pull request gets its own 
 | `lib/results.js` | Reads `data/results.json` for the pages |
 | `public/models/kidney-shell.glb` | The outside (shell, adrenal gland, vessels, ureter): "Kidney" by lissiecowley on Sketchfab, CC BY-NC 4.0. Non-commercial use only; credited on the page |
 | `public/models/kidney-right.glb` | The inside (renal pyramids): NIH Human Reference Atlas, right kidney v1.3, CC BY 4.0; credited on the page |
-| `export_results.py` | Runs the real sweep and comparison in Python and saves them to `data/results.json` |
-| `data/results.json` | The saved numbers the Home, Sweep and Proof pages show |
+| `export_results.py` | Runs the real sweep, comparison, left-out summary and realistic-pool benchmark in Python and saves them to `data/results.json` |
+| `data/results.json` | The saved numbers the Home, Sweep, Proof, Left-out and Realistic pages show |
 
 three.js is pinned to 0.147.0 (the version the glass kidney was made with). Newer versions renamed
 parts the kidney's shaders use, so update it only together with `lib/KidneyScene.js`.
 
 ## When the Python code changes
 
-Run this from the project folder (about 3 minutes), then commit `web/data/results.json`:
+Run this from the project folder (about 5 minutes), then commit `web/data/results.json`:
 
 ```bash
 uv run python web/export_results.py

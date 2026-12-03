@@ -5,6 +5,8 @@ but the big sweep (100 families x 20 pools) needs the ILP solver, which only run
 So this script runs:
   1. the sweep from main.py (same pools, same p values, same solver), and
   2. the Exact vs ILP comparison from compare_solvers.py,
+  3. who is left out (the same summary main.py prints), plus one pool family by family,
+  4. the realistic-pool benchmark from compare_solvers.py and the realistic sweep from main.py,
 and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
@@ -25,10 +27,12 @@ PROJECT_FOLDER = os.path.dirname(THIS_FOLDER)
 sys.path.append(os.path.join(PROJECT_FOLDER, "kidney_swap"))
 
 from pool import make_pool
-from rings import find_rings, plan_value
+from rings import find_rings, plan_value, families_left_out
 from exact import ExactSolver
 from ilp import IlpSolver
 from sweep import run_sweep, find_crossover
+from main import left_out_summary, realistic_sweep
+from compare_solvers import saidman_benchmark
 
 # The same settings as main.py, so the page shows the same answer as the talk.
 SWEEP_FAMILIES = 100
@@ -39,6 +43,9 @@ SWEEP_P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 COMPARE_POOLS = 100
 COMPARE_FAMILIES = 10
 COMPARE_P_VALUES = [1.0, 0.7]
+
+# The same setting as compare_solvers.py's saidman_benchmark run.
+BENCHMARK_POOLS = 100
 
 OUTPUT_PATH = os.path.join(THIS_FOLDER, "data", "results.json")
 
@@ -101,10 +108,74 @@ def export_comparison():
     }
 
 
+def export_left_out():
+    """Who gets no transplant: averages over the sweep's pools, and one pool in detail."""
+    print(f"Left out: {SWEEP_POOLS} pools of {SWEEP_FAMILIES} families...")
+    pools = []
+    for seed in range(SWEEP_POOLS):
+        pools.append(make_pool(SWEEP_FAMILIES, seed))
+    solver = IlpSolver()
+    summary = left_out_summary(pools, solver)
+
+    # One pool (seed 0), family by family, so the page can draw one square per family.
+    example_pool = pools[0]
+    all_rings = find_rings(example_pool, 3)
+    two_way_rings = []
+    for ring in all_rings:
+        if len(ring) == 2:
+            two_way_rings.append(ring)
+
+    left_out_ids = {}
+    for policy, rings in [("two_way", two_way_rings), ("three_way", all_rings)]:
+        plan = solver.solve(rings, 1.0)
+        ids = []
+        for family in families_left_out(example_pool, plan):
+            ids.append(family.id)
+        left_out_ids[policy] = ids
+
+    families = []
+    for family in example_pool.families:
+        families.append({
+            "id": family.id,
+            "patient": family.patient_blood,
+            "donor": family.donor_blood,
+            "left_out_two_way": family.id in left_out_ids["two_way"],
+            "left_out_three_way": family.id in left_out_ids["three_way"],
+        })
+
+    summary["example"] = {"seed": 0, "families": families}
+    print(f"  O patients {summary['o_patients']:.1f}, O donors {summary['o_donors']:.1f}, "
+          f"never matched {summary['o_shortfall']:.1f}")
+    return summary
+
+
+def export_realistic():
+    """Realistic (Saidman-style) pools: the benchmark against the paper, and the sweep."""
+    print(f"Realistic pools: benchmark on {BENCHMARK_POOLS} pools per row...")
+    benchmark_rows = saidman_benchmark(BENCHMARK_POOLS)
+
+    print(f"Realistic pools: sweep on {SWEEP_POOLS} pools of {SWEEP_FAMILIES} families...")
+    rows = realistic_sweep(SWEEP_FAMILIES, SWEEP_POOLS, IlpSolver())
+    crossover = find_crossover(rows)
+    print(f"  crossover p = {crossover}")
+
+    return {
+        "benchmark_pools": BENCHMARK_POOLS,
+        "benchmark": benchmark_rows,
+        "families": SWEEP_FAMILIES,
+        "pools": SWEEP_POOLS,
+        "blood_mix": "India",
+        "rows": rows,
+        "crossover": crossover,
+    }
+
+
 if __name__ == "__main__":
     results = {
         "sweep": export_sweep(),
         "comparison": export_comparison(),
+        "left_out": export_left_out(),
+        "realistic": export_realistic(),
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 
