@@ -1,0 +1,9 @@
+done in 5 s
+p=0.9 every 1 mo, rings<= 2: transplants  166.4  mean wait  2.24 mo  median wait  0.15  still waiting  193.6 (O patients 156.4)  failed rings  20.1  solve s   0.0
+p=0.9 every 1 mo, rings<= 3: transplants  175.0  mean wait  2.00 mo  median wait  0.35  still waiting  185.0 (O patients 153.9)  failed rings  19.5  solve s   0.2
+p=0.9 every 3 mo, rings<= 2: transplants  166.6  mean wait  3.62 mo  median wait  2.00  still waiting  193.4 (O patients 155.0)  failed rings  18.1  solve s   0.1
+p=0.9 every 3 mo, rings<= 3: transplants  173.4  mean wait  3.24 mo  median wait  1.80  still waiting  186.6 (O patients 153.8)  failed rings  20.3  solve s   0.5
+p=0.8 every 1 mo, rings<= 2: transplants  165.2  mean wait  2.44 mo  median wait  0.70  still waiting  194.8 (O patients 156.3)  failed rings  43.5  solve s   0.1
+p=0.8 every 1 mo, rings<= 3: transplants  173.7  mean wait  2.39 mo  median wait  0.80  still waiting  186.3 (O patients 154.0)  failed rings  48.7  solve s   0.4
+p=0.8 every 3 mo, rings<= 2: transplants  161.6  mean wait  4.23 mo  median wait  2.20  still waiting  198.4 (O patients 155.9)  failed rings  44.8  solve s   0.1
+p=0.8 every 3 mo, rings<= 3: transplants  166.8  mean wait  3.91 mo  median wait  2.10  still waiting  193.2 (O patients 155.5)  failed rings  44.1  solve s   0.8
