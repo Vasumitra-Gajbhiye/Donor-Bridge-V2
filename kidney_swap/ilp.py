@@ -55,6 +55,11 @@ class IlpSolver:
         # msg=False stops the solver from printing pages of output.
         problem.solve(pulp.HiGHS(msg=False))
 
+        # Guard: only trust the answer if the solver says it is the best possible one.
+        status = pulp.LpStatus[problem.status]
+        if status != "Optimal":
+            raise RuntimeError(f"The ILP solver did not find the best plan (status: {status}).")
+
         # Read the answer back: a variable worth 1 means the ring was taken.
         # We compare with 0.5 rather than == 1 because the solver may return 0.9999999.
         plan = []
