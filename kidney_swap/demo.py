@@ -4,7 +4,9 @@ It shows:
   1. the six families,
   2. every possible ring between them,
   3. what Greedy and Exact choose when every final test passes (p = 1.0),
-  4. what they choose when each final test only passes 60% of the time (p = 0.6).
+  4. what they choose when each final test only passes 60% of the time (p = 0.6),
+  5. the night before: one test fails, a ring is cancelled, and the freed families re-solve,
+     then 1,000 random nights to check our formula.
 
 Run:  uv run python kidney_swap/demo.py
 """
@@ -13,6 +15,14 @@ from pool import Family, Pool
 from rings import find_rings, plan_value
 from greedy import GreedySolver
 from exact import ExactSolver
+from sweep import simulate_night_before, average
+
+# The night-before demo (upgrade B6): the plan picked at p = 1.0 is (1, 4) + (2, 5, 3),
+# and on the night before surgery the final test on arrow 5 -> 3 fails.
+FAILED_ARROW = (5, 3)
+NIGHTS_TO_SIMULATE = 1000
+P_FOR_NIGHTS = 0.8
+NIGHTS_SEED = 2026
 
 
 def build_example_pool():
@@ -87,6 +97,115 @@ def compare_solvers_at(rings, p):
     return exact_plan
 
 
+def night_before_story():
+    """Work out the night-before demo on the 6-family example. Returns a dict of the results.
+
+    1. Exact picks the plan at p = 1.0: (1, 4) + (2, 5, 3), 5 transplants.
+    2. The test on FAILED_ARROW fails, so the ring that uses it is cancelled.
+    3. Re-solve: the cancelled ring's families, plus anyone the plan left out, try again,
+       without the failed arrow.
+    4. Play out NIGHTS_TO_SIMULATE random nights at P_FOR_NIGHTS and compare the average
+       with the formula (plan_value).
+    """
+    pool = build_example_pool()
+    plan = ExactSolver().solve(find_rings(pool, 3), 1.0)
+
+    # Which ring uses the failed arrow? That ring is cancelled; the others go ahead.
+    cancelled_ring = None
+    still_going_ahead = []
+    for ring in plan:
+        uses_failed_arrow = False
+        for index in range(len(ring)):
+            arrow = (ring[index], ring[(index + 1) % len(ring)])
+            if arrow == FAILED_ARROW:
+                uses_failed_arrow = True
+        if uses_failed_arrow:
+            cancelled_ring = ring
+        else:
+            still_going_ahead.append(ring)
+
+    # The families who can try again: everyone not in a ring that is still going ahead.
+    busy_families = []
+    for ring in still_going_ahead:
+        for family_id in ring:
+            busy_families.append(family_id)
+    free_families = []
+    free_ids = []
+    for family in pool.families:
+        if family.id not in busy_families:
+            free_families.append(family)
+            free_ids.append(family.id)
+
+    # Their arrows, minus the one that just failed.
+    arrows_left = set()
+    for (giver, receiver) in pool.arrows:
+        if giver in free_ids and receiver in free_ids and (giver, receiver) != FAILED_ARROW:
+            arrows_left.add((giver, receiver))
+
+    # Re-solve by count (p = 1.0): it is the night before, so we take whatever still works.
+    new_rings = ExactSolver().solve(find_rings(Pool(free_families, arrows_left), 3), 1.0)
+
+    planned = 0
+    for ring in plan:
+        planned = planned + len(ring)
+    without_resolve = 0
+    for ring in still_going_ahead:
+        without_resolve = without_resolve + len(ring)
+    recovered = 0
+    for ring in new_rings:
+        recovered = recovered + len(ring)
+
+    # Many random nights for the same plan: how many transplants each night?
+    nights = simulate_night_before(pool, plan, P_FOR_NIGHTS, NIGHTS_TO_SIMULATE, NIGHTS_SEED)
+    nights_with = {}
+    for transplants in nights:
+        if transplants in nights_with:
+            nights_with[transplants] = nights_with[transplants] + 1
+        else:
+            nights_with[transplants] = 1
+
+    return {
+        "plan": plan,
+        "failed_arrow": FAILED_ARROW,
+        "cancelled_ring": cancelled_ring,
+        "free_families": free_ids,
+        "new_rings": new_rings,
+        "planned": planned,
+        "without_resolve": without_resolve,
+        "with_resolve": without_resolve + recovered,
+        "p": P_FOR_NIGHTS,
+        "nights": NIGHTS_TO_SIMULATE,
+        "formula": plan_value(plan, P_FOR_NIGHTS),
+        "simulated": average(nights),
+        "nights_with": nights_with,
+    }
+
+
+def demo_night_before():
+    """Print the night-before demo in readable sentences, for the talk."""
+    story = night_before_story()
+
+    print("THE NIGHT BEFORE SURGERY")
+    print_line()
+    print(f"  The plan: {story['plan']}, {story['planned']} transplants.")
+    giver, receiver = story["failed_arrow"]
+    print(f"  Bad news: the final test from family {giver}'s donor to family {receiver}'s patient fails.")
+    print(f"  Ring {story['cancelled_ring']} cannot go ahead, so only {story['without_resolve']} transplants are left.")
+    print(f"  Re-solve: families {story['free_families']} try again without that arrow.")
+    print(f"  They find {story['new_rings']}, so {story['with_resolve']} transplants go ahead instead.")
+    print()
+
+    print(f"{story['nights']} RANDOM NIGHTS AT p = {story['p']} (every test passes with chance p)")
+    print_line()
+    for transplants in sorted(story["nights_with"]):
+        count = story["nights_with"][transplants]
+        bar = "#" * round(count / 20)
+        print(f"  {transplants} transplants: {count:4d} nights  {bar}")
+    print(f"  Average over the nights: {story['simulated']:.3f}")
+    print(f"  Our formula (k * p^k):   {story['formula']:.3f}")
+    print()
+
+
 if __name__ == "__main__":
     pool = build_example_pool()
     rings = find_rings(pool, 3)
@@ -107,3 +226,6 @@ if __name__ == "__main__":
     print(f"  is only worth {plan_value(plan_picked_by_count, 0.6):.2f} expected transplants at p = 0.6.")
     print("  Planning for the real chance of failure does better.")
     print()
+
+    # What actually happens when a test fails the night before (upgrade B6).
+    demo_night_before()
