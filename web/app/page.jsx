@@ -85,13 +85,13 @@ function Home({ sectionRef, sceneRef }) {
       {/* Three cards: the problem, how it works, the answer. Each button opens its own page. */}
       <section className={stepClass("step", "card-problem")} id="card-problem">
         <div className="step-text">
-          <span className="micro fx">1 · The problem</span>
+          <span className="micro fx">1 · Problem statement</span>
           <h2 className="step-title fx" style={{ "--i": 1 }}>Some kidneys don&apos;t fit. Families can swap.</h2>
           <p className="step-line fx" style={{ "--i": 2 }}>
             Families trade donors in pairs or in rings of three. But a last-minute test can fail and cancel a whole ring.
-            Should India allow 3-way rings?
+            So when do 3-way rings stop being worth it?
           </p>
-          <Link className="text-btn card-btn fx" style={{ "--i": 3 }} href="/problem-statement">Read the problem</Link>
+          <Link className="text-btn card-btn fx" style={{ "--i": 3 }} href="/problem-statement">Read the problem statement</Link>
         </div>
         <div className="step-visual glass fx" data-tilt="" ref={tiltWithPointer} style={{ "--i": 3 }}>
           <RingDrawing />
