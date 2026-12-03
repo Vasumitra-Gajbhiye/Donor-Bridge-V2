@@ -133,8 +133,14 @@ def run_sweep(pools, p_values, solver):
             count_plan_two_way_ties = solver.solve_by_count(rings, "two_way")
             count_plan_three_way_ties = solver.solve_by_count(rings, "three_way")
 
+        # The best 2-way plan is also the same for every p, so we solve it only once per pool.
+        # Why: every 2-way swap is worth the same (2 * p * p), so the best plan is simply
+        # "as many swaps as possible", whatever p is. Solving it again for each p would give
+        # a plan with the same value, so it would only be repeated work.
+        two_way_plan = solver.solve(two_way_rings, 1.0)
+
         for p in p_values:
-            two_way_plan = solver.solve(two_way_rings, p)
+            # Only the expected-value plan really changes with p, so only it is solved inside the loop.
             expected_plan = solver.solve(rings, p)
 
             two_way_totals[p] = two_way_totals[p] + plan_value(two_way_plan, p)
