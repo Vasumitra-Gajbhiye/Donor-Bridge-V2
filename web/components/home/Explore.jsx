@@ -1,6 +1,6 @@
 "use client";
 
-// Explore.jsx: the end of the home page. The four working parts (Demo, Lab, Sweep, Proof)
+// Explore.jsx: the end of the home page. The four working parts (Demo, Lab, Sweep, Realistic)
 // on a turning ring of cards. Click the front card to open it.
 
 import { useRef, useState } from "react";
@@ -9,14 +9,17 @@ import RESULTS, { crossoverText } from "@/lib/results";
 import { clamp } from "@/lib/motion";
 import Carousel from "@/components/Carousel";
 
-const agree = RESULTS.comparison.pools.length - RESULTS.comparison.mismatches;
-const total = RESULTS.comparison.pools.length;
+// The crossover p on realistic pools, or a dash if it has not been worked out yet.
+let realisticCrossoverText = "—";
+if (RESULTS.realistic && RESULTS.realistic.crossover !== null && RESULTS.realistic.crossover !== undefined) {
+  realisticCrossoverText = Number(RESULTS.realistic.crossover).toFixed(2);
+}
 
 const MODULES = [
   { key: "demo", label: "Demo", big: "6", meta: "Families · greedy vs exact" },
   { key: "lab", label: "Lab", big: "Live", meta: "Any pool · any p" },
   { key: "sweep", label: "Sweep", big: crossoverText(), meta: "Crossover p" },
-  { key: "proof", label: "Proof", big: agree + "/" + total, meta: "Exact = ILP" }
+  { key: "realistic", label: "Realistic", big: realisticCrossoverText, meta: "Crossover · realistic pools" }
 ];
 
 function moduleCardSize(width) {
@@ -67,13 +70,11 @@ function ModuleGlyph({ kind }) {
     parts.push(<path key="cross" className="g-faint" strokeDasharray="3 3" d="M37 12 V86" />);
   }
 
-  if (kind === "proof") {
-    // A grid of agreeing pools.
-    for (let r = 0; r < 5; r++) {
-      for (let c = 0; c < 5; c++) {
-        parts.push(<rect key={r + "-" + c} className="g-fill" x={22 + c * 16} y={8 + r * 16} width="12" height="12" />);
-      }
-    }
+  if (kind === "realistic") {
+    // Two falling lines: realistic pools (red) against simple pools (white).
+    parts.push(<path key="axes" className="g-faint" d="M4 86 H116 M4 12 V86" />);
+    parts.push(<path key="simple" className="g-ink" d="M10 20 L30 30 L50 40 L70 50 L90 58 L110 64" />);
+    parts.push(<path key="realistic" className="g-red" d="M10 28 L30 40 L50 52 L70 62 L90 70 L110 76" />);
   }
 
   return <svg viewBox="0 0 120 96" aria-hidden="true">{parts}</svg>;
