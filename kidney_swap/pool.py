@@ -75,6 +75,29 @@ def make_pool(n, seed):
     return Pool(families, arrows)
 
 
+def o_donor_shortfall(pool):
+    """Return how many O patients can never be matched, whatever plan we choose.
+
+    An O patient can only receive a kidney from an O donor (see GIVES_TO).
+    Each donor gives at most one kidney, so at most (number of O donors)
+    O patients can ever get a transplant. Every O patient beyond that
+    is left out under any algorithm and any ring length.
+    If there are at least as many O donors as O patients, the answer is 0.
+    """
+    o_patients = 0
+    o_donors = 0
+    for family in pool.families:
+        if family.patient_blood == "O":
+            o_patients = o_patients + 1
+        if family.donor_blood == "O":
+            o_donors = o_donors + 1
+
+    shortfall = o_patients - o_donors
+    if shortfall < 0:
+        shortfall = 0
+    return shortfall
+
+
 if __name__ == "__main__":
     example_pool = make_pool(6, seed=1)
     print("Families:")
@@ -85,3 +108,4 @@ if __name__ == "__main__":
         )
     print("Compatibility arrows:")
     print(sorted(example_pool.arrows))
+    print("O patients who can never be matched:", o_donor_shortfall(example_pool))

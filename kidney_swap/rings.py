@@ -74,9 +74,57 @@ def find_rings(pool, max_len):
     return rings
 
 
+def families_left_out(pool, plan):
+    """Return the list of families in the pool that are not in any ring of the plan.
+
+    These are the families who get no transplant from this plan.
+    The order is the same as in pool.families.
+    """
+    # First collect every family id that appears in some ring of the plan.
+    ids_in_plan = set()
+    for ring in plan:
+        for family_id in ring:
+            ids_in_plan.add(family_id)
+
+    # Then keep every family whose id was not collected.
+    left_out = []
+    for family in pool.families:
+        if family.id not in ids_in_plan:
+            left_out.append(family)
+    return left_out
+
+
+def count_blood_pair_types(families):
+    """Count how many families have each (patient blood, donor blood) pair.
+
+    The keys are strings written "patient-donor", so "O-A" means
+    an O patient whose donor is A. For example: {"O-A": 12, "B-A": 3}.
+    Pair types with no families are simply missing from the dictionary.
+    """
+    counts = {}
+    for family in families:
+        pair_type = family.patient_blood + "-" + family.donor_blood
+        if pair_type in counts:
+            counts[pair_type] = counts[pair_type] + 1
+        else:
+            counts[pair_type] = 1
+    return counts
+
+
 if __name__ == "__main__":
     # Small demo: the 2-family swap and 3-family ring from the worked example.
     print("Value of the swap (1, 4) at p = 0.6:", ring_value((1, 4), 0.6))
     print("Value of the ring (2, 5, 3) at p = 0.6:", ring_value((2, 5, 3), 0.6))
     print("Value of the plan [(1, 4), (2, 5, 3)] at p = 0.6:", plan_value([(1, 4), (2, 5, 3)], 0.6))
     print("Value of an empty plan:", plan_value([], 0.6))
+
+    # Small demo of who is left out, using a generated pool of 20 families.
+    # (pool.py is only imported here, so the rest of this file does not depend on it.)
+    from pool import make_pool
+    demo_pool = make_pool(20, seed=1)
+    demo_rings = find_rings(demo_pool, 3)
+    demo_plan = demo_rings[:1]
+    left_out = families_left_out(demo_pool, demo_plan)
+    print("Plan:", demo_plan)
+    print("Families left out:", len(left_out), "of", len(demo_pool.families))
+    print("Their blood pair types:", count_blood_pair_types(left_out))
