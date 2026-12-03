@@ -153,6 +153,15 @@ Build the 6-family example with `Family` and `Pool` from `pool.py`, typing the a
 
 Make the output easy to read on a projector. It must contain the words "Greedy" and "Exact" and the ring tuples.
 
+#### Extra: the night before (upgrade B6)
+
+`night_before_story()` plays out one failure on the example and returns the numbers as a dict; `demo_night_before()` prints them, and runs at the end of the demo:
+
+1. Exact's plan at p = 1.0 is (1, 4) + (2, 5, 3): 5 transplants.
+2. The night before, the test on arrow 5 → 3 (`FAILED_ARROW`) fails, so ring (2, 5, 3) is cancelled: 2 transplants left.
+3. Re-solve: families 2, 3, 5 and 6 (everyone not in a ring that still goes ahead) try again without that arrow. `ExactSolver` finds (2, 3), so 4 transplants go ahead instead of 5.
+4. `simulate_night_before` (from `sweep.py`) plays out 1,000 random nights for the plan at p = 0.8 and prints how many nights ended with 0, 2, 3 or 5 transplants. The average (2.91) sits next to the formula (2.82).
+
 ---
 
 ## `pool.py` (Generator)
@@ -433,3 +442,14 @@ The key idea of the project:
 `run_backup_sweep(pools, p_values, solver)` is a second sweep beside `run_sweep` (which is unchanged). For each pool and p it adds `plan_value(solver.solve(two_way_rings, p), p)` to the 2-way total and `plan_value_with_backup(solver.solve_with_backup(rings, p, pool.arrows), p, pool.arrows)` to the 3-way total. Each row is `{"p", "two_way", "three_with_backup", "gain_with_backup"}`.
 
 `find_backup_crossover(rows, threshold=5.0)` copies each row's `gain_with_backup` into a `gain_by_expected` key and hands the copies to `find_crossover`, so the line-drawing logic is written only once.
+
+### Extra: the night before (upgrade B6)
+
+Our formula says a ring of k families is worth `k * p ** k` on average. These functions check that by playing it out:
+
+- `ring_arrows(ring)` lists the arrows a ring uses: (2, 5, 3) uses 2 → 5, 5 → 3 and 3 → 2.
+- `simulate_night_before(pool, plan, p, n_nights, seed)` uses `rng = random.Random(seed)`. Each night, every arrow in the plan passes its final test if `rng.random() < p`, and a ring adds `len(ring)` transplants only if all its arrows pass. It returns the list of transplants per night.
+- `average(numbers)` is the plain average.
+- `night_before_table(pools, p_values, solver, n_nights, seed)` picks the plan at each p (by expected value), then compares `plan_value` with the average over the nights. Each row is `{"p", "formula", "simulated", "difference"}`.
+
+With the 20 sweep pools of 100 families and 1,000 nights, the simulated average is within 0.08 transplants of the formula at every p from 0.9 to 0.5. It takes about 90 seconds, so it runs in `web/export_results.py`, not in `main.py`.
