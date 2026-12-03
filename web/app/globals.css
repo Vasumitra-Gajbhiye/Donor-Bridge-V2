@@ -365,6 +365,12 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .cell.scan { background: var(--red); border-color: var(--red); transform: scale(0.7); }
 .cell.ok { background: var(--ink); }
 .cell.idle { background: transparent; }
+/* Left-out page: one bar per patient-donor blood pair */
+.pair-bar { display: grid; grid-template-columns: 5ch minmax(0, 1fr) 4ch; gap: 10px; align-items: center; }
+.pair-track { height: 6px; background: var(--line); position: relative; }
+.pair-track i { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width 0.8s var(--spring); }
+.pair-track i.red { background: var(--red); }
+.pair-bar b { font: 300 15px/1 var(--display); text-align: right; }
 .detail-table { display: grid; grid-template-columns: auto 1fr 1fr; }
 .detail-table > * { padding: 10px 0; border-top: 1px solid var(--line); }
 .detail-table b { font: 300 20px/1 var(--display); letter-spacing: -0.02em; text-align: right; }
