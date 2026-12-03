@@ -1,5 +1,7 @@
 """The sweep: run the experiment for many values of p and find where 3-way rings stop being worth it."""
 
+import random
+
 import matplotlib.pyplot as plt
 
 from rings import find_rings, plan_value, plan_value_with_backup
@@ -319,6 +321,86 @@ def find_backup_crossover(rows, threshold=5.0):
     for row in rows:
         renamed_rows.append({"p": row["p"], "gain_by_expected": row["gain_with_backup"]})
     return find_crossover(renamed_rows, threshold)
+
+
+# ---- The night before (upgrade B6) ----
+# Our formula says a ring of k families is worth k * p ** k on average. Here we check that by
+# simply playing out many "nights before surgery": every arrow in the plan gets its final test,
+# which passes with chance p. A ring goes ahead only if ALL of its tests pass.
+
+
+def ring_arrows(ring):
+    """Return the arrows a ring uses. (2, 5, 3) uses 2 -> 5, 5 -> 3 and 3 -> 2."""
+    arrows = []
+    for index in range(len(ring)):
+        giver = ring[index]
+        # The last family gives back to the first one, so wrap around with % len(ring).
+        receiver = ring[(index + 1) % len(ring)]
+        arrows.append((giver, receiver))
+    return arrows
+
+
+def simulate_night_before(pool, plan, p, n_nights, seed):
+    """Play out n_nights random nights for one plan. Returns a list: transplants on each night.
+
+    pool is only here so the call reads like the rest of the project (the plan's rings already
+    say which arrows are tested). Each arrow's test passes with chance p, on its own.
+    seed makes the nights repeatable: the same seed always gives the same nights.
+    """
+    rng = random.Random(seed)
+    transplants_each_night = []
+    for night in range(n_nights):
+        transplants_tonight = 0
+        for ring in plan:
+            all_tests_pass = True
+            for arrow in ring_arrows(ring):
+                if rng.random() >= p:
+                    all_tests_pass = False
+            if all_tests_pass:
+                transplants_tonight = transplants_tonight + len(ring)
+        transplants_each_night.append(transplants_tonight)
+    return transplants_each_night
+
+
+def average(numbers):
+    """The plain average of a list of numbers (0 for an empty list)."""
+    if len(numbers) == 0:
+        return 0.0
+    total = 0
+    for number in numbers:
+        total = total + number
+    return total / len(numbers)
+
+
+def night_before_table(pools, p_values, solver, n_nights, seed):
+    """Does the formula match what happens? One row per p.
+
+    For each pool we pick the best plan at p (picked by expected transplants, as in run_sweep),
+    then compare plan_value (the formula) with the average over n_nights simulated nights.
+    Each row has: p, formula, simulated, difference (all averages per pool).
+    """
+    rows = []
+    for p in p_values:
+        formula_total = 0.0
+        simulated_total = 0.0
+        for pool_number in range(len(pools)):
+            pool = pools[pool_number]
+            plan = solver.solve(find_rings(pool, 3), p)
+            formula_total = formula_total + plan_value(plan, p)
+            # A different seed for every pool and p, so the nights are not all the same.
+            night_seed = seed + 1000 * pool_number + round(100 * p)
+            nights = simulate_night_before(pool, plan, p, n_nights, night_seed)
+            simulated_total = simulated_total + average(nights)
+
+        formula = formula_total / len(pools)
+        simulated = simulated_total / len(pools)
+        rows.append({
+            "p": p,
+            "formula": formula,
+            "simulated": simulated,
+            "difference": simulated - formula,
+        })
+    return rows
 
 
 if __name__ == "__main__":
