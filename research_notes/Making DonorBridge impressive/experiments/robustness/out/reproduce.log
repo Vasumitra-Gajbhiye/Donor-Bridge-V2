@@ -1,0 +1,10 @@
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+   p    two_way   3way_by_count   3way_by_expected   gain_by_count   gain_by_expected
+ 1.0      43.50           48.15              48.15           10.7%              10.7%
+ 0.9      35.23           36.68              37.87            4.1%               7.5%
+ 0.8      27.84           27.15              29.03           -2.5%               4.3%
+ 0.7      21.32           19.38              21.54           -9.1%               1.1%
+ 0.6      15.66           13.21              15.66          -15.7%               0.0%
+ 0.5      10.88            8.46              10.88          -22.2%               0.0%
+crossover 0.8225806451612895 seconds 29.9

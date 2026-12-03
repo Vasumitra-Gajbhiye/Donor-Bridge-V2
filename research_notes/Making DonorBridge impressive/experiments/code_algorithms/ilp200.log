@@ -1,0 +1,4 @@
+n=200 seed=0 p=1.0 rings=47204 status=Optimal seconds=31.1 value=110.000
+n=200 seed=0 p=0.8 rings=47204 status=Optimal seconds=25.4 value=67.328
+n=200 seed=2 p=1.0 rings=38243 status=Optimal seconds=45.3 value=94.000
+n=200 seed=2 p=0.8 rings=38243 status=Optimal seconds=51.9 value=58.624

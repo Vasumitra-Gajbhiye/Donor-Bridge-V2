@@ -1,0 +1,15 @@
+matchings done 5 s, ilp vs networkx mismatches = 0
+grid done 108 s, monotone = True
+binary search main: p* in (0.8223, 0.8232] after 9 evaluations
+set 0-19: p* ~ 0.8232
+set 20-39: p* ~ 0.8174
+set 40-59: p* ~ 0.8154
+set 60-79: p* ~ 0.8154
+set 80-99: p* ~ 0.7920
+set 100-119: p* ~ 0.8115
+set 120-139: p* ~ 0.8174
+set 140-159: p* ~ 0.8350
+set 160-179: p* ~ 0.8232
+set 180-199: p* ~ 0.8213
+pooled 200: p* ~ 0.8174  (398 s)
+saved /private/tmp/claude-501/-Users-vasumitra-Code-Donor-Bridge-V2-Donor-Bridge-V2/40e4a267-ee68-46a3-b65d-6ddad04c77f7/scratchpad/experiments/code_algorithms/results/pstar.json
