@@ -9,13 +9,16 @@ and find the p below which 3-way rings stop being worth it (gain under 5%).
 It also shows who is left out: which families get no transplant under the best plan,
 and how many O patients can never be matched because there are too few O donors.
 
-Last, it checks how much the answer depends on our tissue chance: it re-runs the sweep
+Then it checks how much the answer depends on our tissue chance: it re-runs the sweep
 with fewer arrows between families (sparser pools) and prints p* for each.
+
+Last, it repeats the sweep on realistic pools (make_realistic_pool in pool.py), to show
+how much the answer depends on how the pools are built.
 """
 
 import os
 
-from pool import make_pool, o_donor_shortfall, TISSUE_PASS_CHANCE
+from pool import make_pool, make_realistic_pool, INDIA_BLOOD_MIX, o_donor_shortfall, TISSUE_PASS_CHANCE
 from rings import find_rings, families_left_out, count_blood_pair_types
 from ilp import IlpSolver
 from sweep import run_sweep, print_table, find_crossover, save_chart
@@ -261,6 +264,27 @@ def main(n_families, n_pools):
     print("The sparser the pool (fewer arrows), the more 3-way rings are worth, "
           "so p* goes down.")
 
+    # 8. The same sweep on realistic pools (make_realistic_pool), where some patients are
+    #    highly sensitised and very hard to match. compare_solvers.saidman_benchmark shows
+    #    these pools match a published study. Here we use the Indian blood mix.
+    print()
+    print(f"Running the same sweep on {n_pools} realistic (Saidman-style, Indian blood mix) pools...")
+    print()
+    realistic_pools = []
+    for seed in range(n_pools):
+        realistic_pools.append(make_realistic_pool(n_families, seed, INDIA_BLOOD_MIX))
+    realistic_rows = run_sweep(realistic_pools, P_VALUES, IlpSolver())
+    print_table(realistic_rows)
+    print()
+
+    realistic_crossover = find_crossover(realistic_rows)
+    if realistic_crossover is None:
+        print(f"REALISTIC POOLS: 3-way rings add at least 5% at every p we tried "
+              f"(down to p = {P_VALUES[-1]}).")
+    else:
+        print(f"REALISTIC POOLS: 3-way rings are worth it only while p is above about "
+              f"{realistic_crossover:.2f}.")
+
 
 if __name__ == "__main__":
-    main(100, 20)      # about a minute
+    main(100, 20)      # about a minute or two
