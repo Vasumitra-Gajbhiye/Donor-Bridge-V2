@@ -198,6 +198,40 @@ def make_pool(n, seed):
 
 Why tissue matters: without it, no 3-way ring can ever form, because only O donors can reach O patients.
 
+### Extra: two tissue chances (upgrade B3)
+
+The tissue chance does two different jobs, so it is split in two:
+
+```python
+OWN_PAIR_TISSUE_PASS_CHANCE = 0.89   # own donor -> own patient: decides who JOINS the pool
+TISSUE_PASS_CHANCE = 0.89            # donor of i -> patient of j: decides which ARROWS exist
+
+def make_pool(n, seed, arrow_pass_chance=TISSUE_PASS_CHANCE):
+    # the "who joins" test uses OWN_PAIR_TISSUE_PASS_CHANCE
+    # the arrow test uses arrow_pass_chance
+```
+
+`make_pool(n, seed)` gives exactly the same pools as before. `make_pool(n, seed, 0.5)` keeps the same families but draws fewer arrows (a sparser pool, like one with many highly sensitised patients). Changing the single old constant instead would also change who joins, which mixes up two effects.
+
+### Extra: realistic pools (upgrade B4)
+
+`make_realistic_pool(n, seed, blood_mix=US_BLOOD_MIX)` builds pools the way Saidman et al. (2006) did, using their US numbers (Table 5) as constants at the top of `pool.py`:
+
+```python
+US_BLOOD_MIX = {"O": 0.4814, "A": 0.3373, "B": 0.1428, "AB": 0.0385}
+PRA_BANDS = [("low", 0.7019, 0.05), ("medium", 0.2000, 0.45), ("high", 0.0981, 0.90)]
+#            (band, share of patients, chance a crossmatch with a random donor FAILS)
+FEMALE_PATIENT_SHARE = 0.4090
+SPOUSE_DONOR_SHARE = 0.4897
+WIFE_FROM_HUSBAND_PASS_FACTOR = 0.75   # a wife passes her husband's crossmatch 0.75x as often
+```
+
+- Each patient gets a PRA band. `Family` now has a fourth value, `crossmatch_fail_chance`, with a default of 0.11 so `Family(7, "A", "B")` still works.
+- A family joins if the blood does not match, or if its own crossmatch fails (more likely for a wife with her husband as donor).
+- Arrow i → j: blood must match, then a crossmatch roll that fails with patient j's `crossmatch_fail_chance`. High-PRA patients get very few arrows.
+
+`make_pool` is unchanged.
+
 ---
 
 ## `greedy.py` (Heuristics)
@@ -292,6 +326,8 @@ class IlpSolver:
 
 This is the correctness evidence slide: "on 100 random pools, our hand-written solver and the ILP agree".
 
+Upgrade B4 adds `saidman_benchmark(n_pools)`, the validity evidence slide. For pools of 25 and 100 families made with `make_realistic_pool` and the US blood mix, it prints the average transplants at p = 1 (2-way only, and 2+3-way) next to Saidman et al.'s Table 6 (kept in `SAIDMAN_TABLE_6`), then the same for the Indian blood mix. With 500 pools, like the paper, it gives 49.89 vs 49.77 and 59.84 vs 59.78 at 100 families. Helpers: `transplants_at_p_one(pool, solver)`, `average_transplants(n_families, n_pools, blood_mix, solver)`, `percent_gain(new_value, old_value)`.
+
 ## `main.py` (Lead)
 
 ```python
@@ -301,11 +337,17 @@ def main(n_families, n_pools):
     # 3. print_table(rows)
     # 4. print("ANSWER: ...") using find_crossover(rows)
     # 5. os.makedirs("results", exist_ok=True); save_chart(rows, "results/sweep.png")
+    # 6. tissue_sensitivity_table(ARROW_PASS_CHANCES, n_families, n_pools)   (upgrade B3)
+    # 7. realistic_sweep(n_families, n_pools, IlpSolver()), print_table, find_crossover   (upgrade B4)
     ...
 
 if __name__ == "__main__":
     main(100, 20)      # about a minute
 ```
+
+Upgrade B3 adds `tissue_sensitivity_table(arrow_pass_chances, n_families, n_pools)`. For each arrow chance in `ARROW_PASS_CHANCES = [0.89, 0.7, 0.5]` it makes the same seeds with `make_pool(n, seed, arrow_pass_chance)`, runs the sweep, and prints one line: the share of possible arrows that exist, 2-way and 3-way at p = 1, the gain, and p\*. With 100 families and 20 pools it prints p\* of about 0.82, 0.78 and 0.74: the sparser the pool, the more 3-way rings are worth.
+
+Upgrade B4 adds `realistic_sweep(n_families, n_pools, solver)`: the same sweep on `make_realistic_pool(n, seed, INDIA_BLOOD_MIX)` pools, returning the rows. `main` prints them and a `REALISTIC POOLS:` line. With 100 families and 20 pools the 3-way gain at p = 1 is about 20% and p\* is about 0.74.
 
 ---
 

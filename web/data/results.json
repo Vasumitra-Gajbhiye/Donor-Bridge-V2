@@ -54,7 +54,7 @@
   ],
   "crossover": 0.8225806451612895,
   "threshold": 5.0,
-  "seconds": 140.06075859069824
+  "seconds": 21.98523497581482
  },
  "comparison": {
   "families": 10,
@@ -1766,5 +1766,848 @@
   ],
   "mismatches": 0
  },
- "made_at": "2026-12-02 11:56"
+ "left_out": {
+  "pools": 20,
+  "families": 100.0,
+  "o_patients": 50.25,
+  "o_donors": 8.45,
+  "o_shortfall": 41.8,
+  "two_way": {
+   "left_out": 56.5,
+   "left_out_o_patients": 42.75,
+   "left_out_o_with_non_o_donor": 42.1,
+   "o_patients_matched": 7.5,
+   "o_with_non_o_donor_share": 74.51327433628319,
+   "pair_types": {
+    "O-A": 16.2,
+    "O-B": 20.15,
+    "B-B": 0.5,
+    "A-B": 2.35,
+    "O-AB": 5.75,
+    "B-AB": 5.05,
+    "A-AB": 2.7,
+    "A-A": 0.55,
+    "O-O": 0.65,
+    "B-A": 2.35,
+    "AB-AB": 0.25
+   }
+  },
+  "three_way": {
+   "left_out": 51.85,
+   "left_out_o_patients": 41.9,
+   "left_out_o_with_non_o_donor": 41.85,
+   "o_patients_matched": 8.350000000000001,
+   "o_with_non_o_donor_share": 80.71359691417551,
+   "pair_types": {
+    "O-A": 15.5,
+    "O-B": 20.15,
+    "A-B": 1.1,
+    "O-AB": 6.2,
+    "B-AB": 4.6,
+    "A-AB": 2.7,
+    "B-A": 1.5,
+    "O-O": 0.05,
+    "AB-AB": 0.05
+   }
+  },
+  "example": {
+   "seed": 0,
+   "families": [
+    {
+     "id": 1,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 2,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 3,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": true
+    },
+    {
+     "id": 4,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 5,
+     "patient": "B",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 6,
+     "patient": "AB",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 7,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 8,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 9,
+     "patient": "B",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 10,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 11,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 12,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 13,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 14,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 15,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 16,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 17,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": true
+    },
+    {
+     "id": 18,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 19,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 20,
+     "patient": "B",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 21,
+     "patient": "B",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 22,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 23,
+     "patient": "B",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 24,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 25,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 26,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 27,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 28,
+     "patient": "A",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 29,
+     "patient": "O",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 30,
+     "patient": "B",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 31,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 32,
+     "patient": "B",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 33,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 34,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 35,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 36,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 37,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": true
+    },
+    {
+     "id": 38,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 39,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 40,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 41,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 42,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 43,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 44,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 45,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 46,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 47,
+     "patient": "AB",
+     "donor": "AB",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 48,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 49,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 50,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 51,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 52,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 53,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 54,
+     "patient": "A",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 55,
+     "patient": "A",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 56,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 57,
+     "patient": "B",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 58,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 59,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 60,
+     "patient": "O",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 61,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 62,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 63,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 64,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 65,
+     "patient": "O",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 66,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 67,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 68,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 69,
+     "patient": "B",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 70,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 71,
+     "patient": "B",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 72,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 73,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 74,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 75,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 76,
+     "patient": "B",
+     "donor": "A",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 77,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": true
+    },
+    {
+     "id": 78,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 79,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 80,
+     "patient": "O",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 81,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 82,
+     "patient": "A",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 83,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 84,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 85,
+     "patient": "O",
+     "donor": "O",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 86,
+     "patient": "B",
+     "donor": "O",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 87,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 88,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 89,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 90,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 91,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 92,
+     "patient": "O",
+     "donor": "B",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 93,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": false
+    },
+    {
+     "id": 94,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 95,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 96,
+     "patient": "O",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 97,
+     "patient": "O",
+     "donor": "A",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 98,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": false
+    },
+    {
+     "id": 99,
+     "patient": "A",
+     "donor": "AB",
+     "left_out_two_way": true,
+     "left_out_three_way": true
+    },
+    {
+     "id": 100,
+     "patient": "A",
+     "donor": "B",
+     "left_out_two_way": false,
+     "left_out_three_way": true
+    }
+   ]
+  }
+ },
+ "realistic": {
+  "benchmark_pools": 100,
+  "benchmark": [
+   {
+    "blood_mix": "US",
+    "n_families": 25,
+    "two_way": 8.96,
+    "three_way": 11.59,
+    "gain": 29.352678571428555,
+    "paper_two_way": 8.86,
+    "paper_three_way": 11.272,
+    "paper_gain": 27.223476297968407
+   },
+   {
+    "blood_mix": "US",
+    "n_families": 100,
+    "two_way": 50.08,
+    "three_way": 59.88,
+    "gain": 19.568690095846655,
+    "paper_two_way": 49.768,
+    "paper_three_way": 59.78,
+    "paper_gain": 20.11734447837968
+   },
+   {
+    "blood_mix": "India",
+    "n_families": 25,
+    "two_way": 8.64,
+    "three_way": 11.03,
+    "gain": 27.66203703703702
+   },
+   {
+    "blood_mix": "India",
+    "n_families": 100,
+    "two_way": 49.9,
+    "three_way": 60.89,
+    "gain": 22.02404809619239
+   }
+  ],
+  "families": 100,
+  "pools": 20,
+  "blood_mix": "India",
+  "rows": [
+   {
+    "p": 1.0,
+    "two_way": 51.6,
+    "three_by_count": 61.85,
+    "three_by_expected": 61.85,
+    "gain_by_count": 19.864341085271317,
+    "gain_by_expected": 19.864341085271317
+   },
+   {
+    "p": 0.9,
+    "two_way": 41.796,
+    "three_by_count": 46.22265,
+    "three_by_expected": 47.70495,
+    "gain_by_count": 10.591085271317835,
+    "gain_by_expected": 14.1375968992248
+   },
+   {
+    "p": 0.8,
+    "two_way": 33.024000000000015,
+    "three_by_count": 33.459200000000024,
+    "three_by_expected": 35.85280000000002,
+    "gain_by_count": 1.3178294573643674,
+    "gain_by_expected": 8.565891472868238
+   },
+   {
+    "p": 0.7,
+    "two_way": 25.284000000000006,
+    "three_by_count": 23.27255,
+    "three_by_expected": 26.045950000000005,
+    "gain_by_count": -7.955426356589173,
+    "gain_by_expected": 3.013565891472863
+   },
+   {
+    "p": 0.6,
+    "two_way": 18.576,
+    "three_by_count": 15.375599999999995,
+    "three_by_expected": 18.770400000000002,
+    "gain_by_count": -17.228682170542665,
+    "gain_by_expected": 1.0465116279069857
+   },
+   {
+    "p": 0.5,
+    "two_way": 12.9,
+    "three_by_count": 9.48125,
+    "three_by_expected": 13.0125,
+    "gain_by_count": -26.50193798449613,
+    "gain_by_expected": 0.8720930232558056
+   }
+  ],
+  "crossover": 0.7357766143106457
+ },
+ "made_at": "2026-12-03 18:39"
 }

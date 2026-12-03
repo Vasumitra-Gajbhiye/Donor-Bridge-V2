@@ -68,6 +68,62 @@ class IlpSolver:
                 plan.append(rings[k])
         return plan
 
+    def solve_by_count(self, rings, prefer):
+        """Return the plan with the most transplants on paper, with a STATED tie rule.
+
+        Many plans tie on count: three 2-way swaps and two 3-way rings are both worth 6.
+        solve(rings, 1.0) lets HiGHS pick any of them, and it often picks lots of 3-way rings.
+        Here we choose the tie rule ourselves:
+          prefer = "two_way"   -> among tied plans, take the one with the most 2-way swaps
+                                  (the UK's rule: fewest 3-way rings)
+          prefer = "three_way" -> among tied plans, take the one with the most 3-way rings
+
+        How: each ring is worth len(ring) * 1000, plus 1 if it is the preferred kind.
+        The 1000 makes the count matter first; the +1 only decides between plans that tie.
+        """
+        if prefer != "two_way" and prefer != "three_way":
+            raise ValueError('prefer must be "two_way" or "three_way"')
+
+        if len(rings) == 0:
+            return []
+
+        problem = pulp.LpProblem("pick_rings_by_count", pulp.LpMaximize)
+
+        # One yes/no variable per ring, as in solve().
+        ring_is_taken = []
+        for k in range(len(rings)):
+            variable = pulp.LpVariable(f"ring_{k}", cat="Binary")
+            ring_is_taken.append(variable)
+
+        # The score: count first (x 1000), then +1 for each ring of the preferred kind.
+        score_parts = []
+        for k in range(len(rings)):
+            ring_score = len(rings[k]) * 1000
+            if prefer == "two_way" and len(rings[k]) == 2:
+                ring_score = ring_score + 1
+            if prefer == "three_way" and len(rings[k]) == 3:
+                ring_score = ring_score + 1
+            score_parts.append(ring_score * ring_is_taken[k])
+        problem += pulp.lpSum(score_parts)
+
+        # Same rule as solve(): each family in at most one chosen ring.
+        rings_of_family = {}
+        for k in range(len(rings)):
+            for family_id in rings[k]:
+                if family_id not in rings_of_family:
+                    rings_of_family[family_id] = []
+                rings_of_family[family_id].append(ring_is_taken[k])
+        for family_id in rings_of_family:
+            problem += pulp.lpSum(rings_of_family[family_id]) <= 1
+
+        problem.solve(pulp.HiGHS(msg=False))
+
+        plan = []
+        for k in range(len(rings)):
+            if ring_is_taken[k].value() > 0.5:
+                plan.append(rings[k])
+        return plan
+
 
 if __name__ == "__main__":
     # The 6-family worked example from INSTRUCTIONS.md
