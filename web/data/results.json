@@ -2609,5 +2609,48 @@
   ],
   "crossover": 0.7357766143106457
  },
+ "backup": {
+  "families": 100,
+  "pools": 20,
+  "rows": [
+   {
+    "p": 1.0,
+    "two_way": 43.5,
+    "three_with_backup": 48.15,
+    "gain_with_backup": 10.68965517241379
+   },
+   {
+    "p": 0.9,
+    "two_way": 35.235,
+    "three_with_backup": 40.487444999999994,
+    "gain_with_backup": 14.906896551724122
+   },
+   {
+    "p": 0.8,
+    "two_way": 27.840000000000014,
+    "three_with_backup": 33.067520000000016,
+    "gain_with_backup": 18.77701149425287
+   },
+   {
+    "p": 0.7,
+    "two_way": 21.315,
+    "three_with_backup": 26.051242000000002,
+    "gain_with_backup": 22.220229885057474
+   },
+   {
+    "p": 0.6,
+    "two_way": 15.66,
+    "three_with_backup": 19.612656,
+    "gain_with_backup": 25.24045977011495
+   },
+   {
+    "p": 0.5,
+    "two_way": 10.875,
+    "three_with_backup": 13.940625,
+    "gain_with_backup": 28.1896551724138
+   }
+  ],
+  "crossover": null
+ },
  "made_at": "2026-12-03 18:39"
 }

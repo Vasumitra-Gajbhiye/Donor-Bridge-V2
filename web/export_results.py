@@ -7,6 +7,7 @@ So this script runs:
   2. the Exact vs ILP comparison from compare_solvers.py,
   3. who is left out (the same summary main.py prints), plus one pool family by family,
   4. the realistic-pool benchmark from compare_solvers.py and the realistic sweep from main.py,
+  5. the sweep with back-ups (back-arcs) counted, from sweep.py,
 and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
@@ -30,7 +31,7 @@ from pool import make_pool
 from rings import find_rings, plan_value, families_left_out
 from exact import ExactSolver
 from ilp import IlpSolver
-from sweep import run_sweep, find_crossover
+from sweep import run_sweep, find_crossover, run_backup_sweep, find_backup_crossover
 from main import left_out_summary, realistic_sweep
 from compare_solvers import saidman_benchmark
 
@@ -170,12 +171,32 @@ def export_realistic():
     }
 
 
+def export_backup():
+    """The sweep with back-ups counted, on the same pools as the main sweep."""
+    print(f"Back-ups: {SWEEP_POOLS} pools of {SWEEP_FAMILIES} families...")
+    pools = []
+    for seed in range(SWEEP_POOLS):
+        pools.append(make_pool(SWEEP_FAMILIES, seed))
+
+    rows = run_backup_sweep(pools, SWEEP_P_VALUES, IlpSolver())
+    crossover = find_backup_crossover(rows)
+    print(f"  crossover p with back-ups = {crossover}")
+
+    return {
+        "families": SWEEP_FAMILIES,
+        "pools": SWEEP_POOLS,
+        "rows": rows,
+        "crossover": crossover,
+    }
+
+
 if __name__ == "__main__":
     results = {
         "sweep": export_sweep(),
         "comparison": export_comparison(),
         "left_out": export_left_out(),
         "realistic": export_realistic(),
+        "backup": export_backup(),
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 
