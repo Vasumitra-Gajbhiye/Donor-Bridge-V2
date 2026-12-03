@@ -152,6 +152,11 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .step-title { font: 300 clamp(36px, 4.4vw, 68px)/1.02 var(--display); letter-spacing: -0.035em; margin: 0; max-width: 14ch; }
 .step-line { font: 300 clamp(18px, 1.55vw, 24px)/1.45 var(--display); color: var(--ink-2); margin: 0; max-width: 32ch; }
 .step-visual { position: relative; padding: clamp(18px, 2.4vw, 32px); min-height: min(62vh, 560px); display: grid; align-content: center; gap: 18px; }
+/* A "flip" card puts its picture on the left, so the cards alternate sides. */
+.step.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.step.flip .step-visual { order: -1; }
+/* The button at the bottom of each home card (a link styled like .text-btn). */
+.card-btn { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; }
 .story-svg { width: 100%; height: auto; max-height: 56vh; overflow: visible; }
 .story-svg .node { fill: rgba(255, 255, 255, 0.035); stroke: var(--ink-2); stroke-width: 1.5; }
 .story-svg .node.patient { stroke: var(--ink); }
@@ -418,6 +423,8 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .hw-3 { left: 30vw; top: 59%; }
   .hero-answer { top: auto; bottom: 84px; right: auto; left: var(--gutter); justify-items: start; text-align: left; }
   .step { grid-template-columns: minmax(0, 1fr); min-height: auto; align-content: start; }
+  .step.flip { grid-template-columns: minmax(0, 1fr); }
+  .step.flip .step-visual { order: 0; }
   .step-visual { min-height: 0; }
   .risk-row { grid-template-columns: minmax(0, 1fr) auto; }
   .risk-bar { grid-column: 1 / -1; grid-row: 2; }
