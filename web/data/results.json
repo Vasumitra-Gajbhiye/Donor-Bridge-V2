@@ -2728,5 +2728,102 @@
    }
   ]
  },
+ "night_before": {
+  "story": {
+   "plan": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     5,
+     3
+    ]
+   ],
+   "failed_arrow": [
+    5,
+    3
+   ],
+   "cancelled_ring": [
+    2,
+    5,
+    3
+   ],
+   "free_families": [
+    2,
+    3,
+    5,
+    6
+   ],
+   "new_rings": [
+    [
+     2,
+     3
+    ]
+   ],
+   "planned": 5,
+   "without_resolve": 2,
+   "with_resolve": 4,
+   "p": 0.8,
+   "nights": 1000,
+   "formula": 2.8160000000000007,
+   "simulated": 2.91,
+   "nights_with": [
+    {
+     "transplants": 0,
+     "nights": 155
+    },
+    {
+     "transplants": 2,
+     "nights": 321
+    },
+    {
+     "transplants": 3,
+     "nights": 176
+    },
+    {
+     "transplants": 5,
+     "nights": 348
+    }
+   ]
+  },
+  "families": 100,
+  "pools": 20,
+  "nights": 1000,
+  "rows": [
+   {
+    "p": 0.9,
+    "formula": 37.87155000000001,
+    "simulated": 37.8985,
+    "difference": 0.026949999999985152
+   },
+   {
+    "p": 0.8,
+    "formula": 29.03040000000002,
+    "simulated": 29.071900000000007,
+    "difference": 0.04149999999998499
+   },
+   {
+    "p": 0.7,
+    "formula": 21.542849999999994,
+    "simulated": 21.624299999999998,
+    "difference": 0.0814500000000038
+   },
+   {
+    "p": 0.6,
+    "formula": 15.66,
+    "simulated": 15.695700000000002,
+    "difference": 0.03570000000000206
+   },
+   {
+    "p": 0.5,
+    "formula": 10.875,
+    "simulated": 10.8628,
+    "difference": -0.012199999999999989
+   }
+  ],
+  "biggest_gap": 0.0814500000000038
+ },
  "made_at": "2026-12-03 18:39"
 }
