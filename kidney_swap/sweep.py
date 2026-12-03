@@ -12,6 +12,11 @@ def find_crossover(rows, threshold=5.0):
     "p" and "gain_by_expected".
     Returns None if the gain never drops below the threshold.
     """
+    # Guard: the rows must go from the highest p down (1.0, 0.9, ...), or the line below means nothing.
+    for index in range(1, len(rows)):
+        if rows[index]["p"] >= rows[index - 1]["p"]:
+            raise ValueError("find_crossover needs rows ordered from the highest p to the lowest.")
+
     for index in range(len(rows)):
         row = rows[index]
 
@@ -85,6 +90,10 @@ def run_sweep(pools, p_values, solver):
     Each row has: p, two_way, three_by_count, three_by_expected, gain_by_count, gain_by_expected.
     The three totals are averages over all the pools. The gains are in percent.
     """
+    # Guard: with no pools we would divide by zero when we take the averages below.
+    if len(pools) == 0:
+        raise ValueError("run_sweep needs at least one pool, but it was given none.")
+
     # Running totals, one number per p. We add each pool's score to these.
     two_way_totals = {}
     three_by_count_totals = {}
