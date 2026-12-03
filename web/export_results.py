@@ -1,16 +1,17 @@
 """Run the real experiments and save the numbers for the web page.
 
-The web page (web/index.html) can make pools and solve small ones by itself,
+The web app (web/, a Next.js site) can make pools and solve small ones by itself,
 but the big sweep (100 families x 20 pools) needs the ILP solver, which only runs in Python.
 So this script runs:
   1. the sweep from main.py (same pools, same p values, same solver), and
   2. the Exact vs ILP comparison from compare_solvers.py,
-and writes every number into web/data/results.js for the page to read.
+and writes every number into web/data/results.json for the site to read.
 
 Run it from the project folder:
     uv run python web/export_results.py
 
-It takes a few minutes. Run it again whenever the code in kidney_swap/ changes.
+It takes a few minutes. Run it again whenever the code in kidney_swap/ changes,
+then commit data/results.json (Vercel builds the site from what is in git).
 """
 
 import json
@@ -39,7 +40,7 @@ COMPARE_POOLS = 100
 COMPARE_FAMILIES = 10
 COMPARE_P_VALUES = [1.0, 0.7]
 
-OUTPUT_PATH = os.path.join(THIS_FOLDER, "data", "results.js")
+OUTPUT_PATH = os.path.join(THIS_FOLDER, "data", "results.json")
 
 
 def export_sweep():
@@ -107,12 +108,9 @@ if __name__ == "__main__":
         "made_at": time.strftime("%Y-%m-%d %H:%M"),
     }
 
-    # Save it as a small JavaScript file (not plain JSON), so the page can load it
-    # even when opened straight from disk with a double-click.
+    # Save it as JSON. The site reads it in lib/results.js. Do not edit it by hand: run this script again.
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w") as output_file:
-        output_file.write("// Made by web/export_results.py. Do not edit by hand: run the script again.\n")
-        output_file.write("window.DONORBRIDGE_RESULTS = ")
         output_file.write(json.dumps(results, indent=1))
-        output_file.write(";\n")
+        output_file.write("\n")
     print(f"Saved {OUTPUT_PATH}")

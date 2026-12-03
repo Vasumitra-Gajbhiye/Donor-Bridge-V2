@@ -388,5 +388,4 @@ var Kidney = (function () {
   };
 })();
 
-// Lets Node load this file for testing (the browser ignores this).
-if (typeof module !== "undefined") { module.exports = Kidney; }
+export default Kidney;

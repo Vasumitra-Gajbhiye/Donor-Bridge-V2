@@ -19,8 +19,8 @@
   --glass-solid: rgba(14, 14, 16, 0.82);
   --red: #ff3b2f;
   --red-soft: rgba(255, 59, 47, 0.16);
-  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "JetBrains Mono", Consolas, monospace;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, var(--font-mono), "JetBrains Mono", Consolas, monospace;
   --spring: linear(0, 0.046, 0.159, 0.307, 0.465, 0.618, 0.752, 0.863, 0.95, 1.012, 1.052, 1.074, 1.083, 1.082, 1.074, 1.062, 1.049, 1.036, 1.024, 1.014, 1.006, 1, 0.997, 0.994, 0.993, 0.993, 0.994, 0.994, 0.996, 0.997, 0.998, 0.999, 0.999, 1, 1, 1, 1.001, 1.001, 1.001, 1, 1);
   --soft: linear(0, 0.027, 0.095, 0.188, 0.291, 0.396, 0.498, 0.592, 0.676, 0.749, 0.81, 0.861, 0.903, 0.935, 0.961, 0.98, 0.993, 1.003, 1.009, 1.013, 1.015, 1.015, 1.015, 1.014, 1.012, 1.011, 1.009, 1.008, 1.006, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -91,13 +91,13 @@ body.ready.inside #backdrop { opacity: 0.14; }
 
 /* ---------- top bar ---------- */
 .topbar { position: fixed; z-index: 20; left: 0; right: 0; top: 0; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) var(--gutter) 0; display: flex; align-items: center; gap: 24px; border-width: 0 0 1px 0; }
-.brand { font: 500 12px/1 var(--display); letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; gap: 12px; }
+.brand { color: inherit; text-decoration: none; font: 500 12px/1 var(--display); letter-spacing: 0.32em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; gap: 12px; }
 .brand-mark { width: 14px; height: 14px; border: 1px solid var(--ink); position: relative; transform: rotate(45deg); }
 .brand-mark::after { content: ""; position: absolute; inset: 3px; background: var(--red); }
 .nav { position: relative; display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
-.nav button { height: var(--bar); padding: 0 16px; font: 500 12px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; white-space: nowrap; }
-.nav button:hover, .nav button.on { color: var(--ink); }
+.nav a { display: inline-flex; align-items: center; text-decoration: none; height: var(--bar); padding: 0 16px; font: 500 12px/1 var(--display); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-3); transition: color 0.3s; white-space: nowrap; }
+.nav a:hover, .nav a.on { color: var(--ink); }
 .nav-mark { position: absolute; bottom: 0; left: 0; height: 1px; background: var(--ink); transition: transform 0.7s var(--spring), width 0.7s var(--spring), opacity 0.3s; }
 
 /* ---------- views ---------- */
@@ -405,7 +405,7 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .risk-bar { grid-column: 1 / -1; grid-row: 2; }
   #home-carousel { height: 360px; }
   .chart-panel { min-height: 420px; }
-  .nav button { padding: 0 9px; letter-spacing: 0.16em; }
+  .nav a { padding: 0 9px; letter-spacing: 0.16em; }
   .brand-text { display: none; }
 }
 
