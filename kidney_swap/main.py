@@ -21,7 +21,7 @@ import os
 from pool import make_pool, make_realistic_pool, INDIA_BLOOD_MIX, o_donor_shortfall, TISSUE_PASS_CHANCE
 from rings import find_rings, families_left_out, count_blood_pair_types
 from ilp import IlpSolver
-from sweep import run_sweep, print_table, find_crossover, save_chart
+from sweep import run_sweep, print_table, find_crossover, save_chart, print_count_band
 
 P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 CHART_PATH = "results/sweep.png"
@@ -248,6 +248,8 @@ def main(n_families, n_pools):
 
     # 3. Show the results as a table.
     print_table(rows)
+    print()
+    print_count_band(rows)
     print()
 
     # 4. The headline answer.
