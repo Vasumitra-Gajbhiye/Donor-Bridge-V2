@@ -132,6 +132,16 @@ Common mistakes:
 - Checking `a < b < c`. That loses rings like `(2, 5, 3)`. You want `a` smaller than both `b` and `c`, and `b != c`.
 - Writing an arrow test backwards.
 
+### Extra: back-ups inside 3-way rings (upgrade B5)
+
+In the ring `(a, b, c)`, if the reverse arrow `b → a` also exists, `(a, b)` is a 2-way swap hiding inside the ring (a "back-arc"). If `c` drops out, that swap can still go ahead.
+
+- `count_back_arcs(ring, arrows)` counts the reverse arrows `(b, a)`, `(c, b)` and `(a, c)` that are in `arrows` (0 to 3). A 2-way swap has 0.
+- `ring_value_with_backup(ring, p, arrows)` uses if/elif on that count. A 2-way swap stays `2 * p ** 2`. A 3-way ring is `3p³` plus the back-up part: `2p²(1 − p²)` for 1 back-arc, `2(2p² − 3p⁴ + p⁵)` for 2, `2(3p² − 6p⁴ + 3p⁵)` for 3. At p = 0.8 that is 1.536, 1.997, 2.294 and 2.427.
+- `plan_value_with_backup(plan, p, arrows)` adds those up.
+
+`ring_value` and `plan_value` are unchanged.
+
 ### `demo.py` (Step 3): the live demo for the talk
 
 Build the 6-family example with `Family` and `Pool` from `pool.py`, typing the arrows in by hand. Then print, in readable sentences:
@@ -314,6 +324,8 @@ class IlpSolver:
         return [rings[k] for k in range(len(rings)) if x[k].value() > 0.5]
 ```
 
+Upgrade B5 adds a second method, `solve_with_backup(rings, p, arrows)`: the same ILP, but each ring is scored with `ring_value_with_backup(ring, p, arrows)`. It is a separate method rather than a flag on `solve`, so `solve` stays exactly as it was.
+
 ## `compare_solvers.py` (Lead)
 
 `compare(n_pools, n_families)` does the following:
@@ -339,6 +351,7 @@ def main(n_families, n_pools):
     # 5. os.makedirs("results", exist_ok=True); save_chart(rows, "results/sweep.png")
     # 6. tissue_sensitivity_table(ARROW_PASS_CHANCES, n_families, n_pools)   (upgrade B3)
     # 7. realistic_sweep(n_families, n_pools, IlpSolver()), print_table, find_crossover   (upgrade B4)
+    # 8. run_backup_sweep(pools, P_VALUES, IlpSolver()), print_backup_table, find_backup_crossover   (upgrade B5)
     ...
 
 if __name__ == "__main__":
@@ -348,6 +361,8 @@ if __name__ == "__main__":
 Upgrade B3 adds `tissue_sensitivity_table(arrow_pass_chances, n_families, n_pools)`. For each arrow chance in `ARROW_PASS_CHANCES = [0.89, 0.7, 0.5]` it makes the same seeds with `make_pool(n, seed, arrow_pass_chance)`, runs the sweep, and prints one line: the share of possible arrows that exist, 2-way and 3-way at p = 1, the gain, and p\*. With 100 families and 20 pools it prints p\* of about 0.82, 0.78 and 0.74: the sparser the pool, the more 3-way rings are worth.
 
 Upgrade B4 adds `realistic_sweep(n_families, n_pools, solver)`: the same sweep on `make_realistic_pool(n, seed, INDIA_BLOOD_MIX)` pools, returning the rows. `main` prints them and a `REALISTIC POOLS:` line. With 100 families and 20 pools the 3-way gain at p = 1 is about 20% and p\* is about 0.74.
+
+Upgrade B5 adds the back-up sweep on the same pools as the headline, printed with `print_backup_table(rows)` and a `WITH BACK-UPS:` line. With 100 families and 20 pools the 3-way gain grows as p falls (+18.8% at p = 0.8, +28.2% at p = 0.5), so there is no crossover. Only the 3-way side gets a back-up, so present it as an extra column, not the headline.
 
 ---
 
@@ -402,3 +417,9 @@ The key idea of the project:
 - The count plan is **picked** with p = 1.0 (raw count) but **scored** with the real p.
 - The expected plan is picked and scored with the real p.
 - The gap between these two lines is the headline.
+
+### Extra: the back-up sweep (upgrade B5)
+
+`run_backup_sweep(pools, p_values, solver)` is a second sweep beside `run_sweep` (which is unchanged). For each pool and p it adds `plan_value(solver.solve(two_way_rings, p), p)` to the 2-way total and `plan_value_with_backup(solver.solve_with_backup(rings, p, pool.arrows), p, pool.arrows)` to the 3-way total. Each row is `{"p", "two_way", "three_with_backup", "gain_with_backup"}`.
+
+`find_backup_crossover(rows, threshold=5.0)` copies each row's `gain_with_backup` into a `gain_by_expected` key and hands the copies to `find_crossover`, so the line-drawing logic is written only once.
