@@ -1,5 +1,4 @@
-// Made by web/export_results.py. Do not edit by hand: run the script again.
-window.DONORBRIDGE_RESULTS = {
+{
  "sweep": {
   "families": 100,
   "pools": 20,
@@ -1768,4 +1767,4 @@ window.DONORBRIDGE_RESULTS = {
   "mismatches": 0
  },
  "made_at": "2026-12-02 11:56"
-};
+}

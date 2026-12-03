@@ -10,28 +10,26 @@
 // that follows the pointer (and drifts by itself when nobody is pointing), with red pulses
 // running along them. Blood pulses flow out along the vessels and through the pyramids.
 // Everything that moves (swing, tilt, pop-in, glance) uses springs.
+//
+// components/home/Hero.jsx makes one KidneyScene and calls destroy() when the hero leaves the page.
+
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Spring as SharedSpring, addTicker } from "@/lib/motion";
 
 var KidneyScene = (function () {
-  var SHELL_URL = "models/kidney-shell.glb";
-  var INNER_URL = "models/kidney-right.glb";
+  var SHELL_URL = "/models/kidney-shell.glb";
+  var INNER_URL = "/models/kidney-right.glb";
   var SHELL_HALVES = ["Object_12", "Object_13"];
   var ADRENAL_PART = "Object_11";
   var COLLECTING_PART = "Object_9";   // renal pelvis and ureter
   var BACKGROUND = "#030304";
 
+  // The kidney handles reduced motion itself, so its springs always move.
   function Spring(value, stiffness, damping) {
-    this.value = value; this.target = value; this.velocity = 0;
-    this.stiffness = stiffness; this.damping = damping;
+    return new SharedSpring(value, stiffness, damping, true);
   }
-  Spring.prototype.step = function (dt) {
-    var steps = Math.max(1, Math.ceil(dt * 240));
-    var h = dt / steps;
-    for (var i = 0; i < steps; i++) {
-      var force = -this.stiffness * (this.value - this.target) - this.damping * this.velocity;
-      this.velocity += force * h;
-      this.value += this.velocity * h;
-    }
-  };
 
   // ---------------------------------------------------------------
   // Shader pieces added to three.js's own materials
@@ -112,22 +110,15 @@ var KidneyScene = (function () {
   }
 
   // ---------------------------------------------------------------
-  // Loading: from a .glb file, or from base64 text for hosts that can't serve .glb
+  // Loading a .glb file from public/models/
   // ---------------------------------------------------------------
-  function loadModel(url, base64, onDone) {
-    var loader = new window.THREE.GLTFLoader();
+  function loadModel(url, onDone) {
+    var loader = new GLTFLoader();
     function failed(error) {
       console.warn("Model failed to load: " + url, error && error.message);
       onDone(null);
     }
-    if (base64) {
-      var text = atob(base64);
-      var bytes = new Uint8Array(text.length);
-      for (var i = 0; i < text.length; i++) { bytes[i] = text.charCodeAt(i); }
-      loader.parse(bytes.buffer, "", function (gltf) { onDone(gltf.scene); }, failed);
-    } else {
-      loader.load(url, function (gltf) { onDone(gltf.scene); }, undefined, failed);
-    }
+    loader.load(url, function (gltf) { onDone(gltf.scene); }, undefined, failed);
   }
 
   // A copy of a mesh's shape with its position in the scene built in.
@@ -137,7 +128,6 @@ var KidneyScene = (function () {
     return geometry;
   }
   function boxOf(geometries) {
-    var THREE = window.THREE;
     var box = new THREE.Box3();
     geometries.forEach(function (geometry) {
       geometry.computeBoundingBox();
@@ -147,7 +137,6 @@ var KidneyScene = (function () {
   }
   // Turn a shape so `along` points up (+y) and `side` points right (+x), centred on `centre`.
   function uprightMatrix(centre, along, side) {
-    var THREE = window.THREE;
     var front = new THREE.Vector3().crossVectors(side, along);
     var basis = new THREE.Matrix4().makeBasis(side, along, front);
     basis.transpose();
@@ -164,7 +153,8 @@ var KidneyScene = (function () {
     this.canvas = options.canvas;
     this.behindText = options.behindText;
     this.reduceMotion = options.reduceMotion === true;
-    this.visible = false;
+    this.destroyed = false;
+    this.listeners = [];
     this.scroll = 0;
     this.time = 0;
     this.modelReady = false;
@@ -187,11 +177,6 @@ var KidneyScene = (function () {
     this.pyramids = [];
     this.kidneyScreen = { x: 0, y: 0, height: 0 };
 
-    var THREE = window.THREE;
-    if (!THREE || !THREE.GLTFLoader || !THREE.RoomEnvironment) {
-      this.hero.classList.add("no-gl");
-      return;
-    }
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
     } catch (error) {
@@ -211,7 +196,7 @@ var KidneyScene = (function () {
     // three.js only works out the camera's view on render; do it now so projecting works before that.
     this.camera.updateMatrixWorld();
     var pmrem = new THREE.PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.25));
     var key = new THREE.DirectionalLight(0xffffff, 1.1);
     key.position.set(-3, 4, 5);
@@ -253,15 +238,17 @@ var KidneyScene = (function () {
     var loaded = { shell: undefined, inner: undefined };
     function bothLoaded() {
       if (loaded.shell === undefined || loaded.inner === undefined) { return; }
+      // The page may have moved on while the models were loading.
+      if (self.destroyed) { return; }
       self.buildKidney(loaded.shell, loaded.inner);
     }
-    loadModel(SHELL_URL, window.KIDNEY_SHELL_BASE64, function (root) { loaded.shell = root; bothLoaded(); });
-    loadModel(INNER_URL, window.KIDNEY_INNER_BASE64, function (root) { loaded.inner = root; bothLoaded(); });
+    loadModel(SHELL_URL, function (root) { loaded.shell = root; bothLoaded(); });
+    loadModel(INNER_URL, function (root) { loaded.inner = root; bothLoaded(); });
 
     // Pointer: tilt a little, light follows, glance circle follows; drag = spin.
     this.raycaster = new THREE.Raycaster();
     var drag = null;
-    this.hero.addEventListener("pointermove", function (event) {
+    this.listen(this.hero, "pointermove", function (event) {
       var box = self.hero.getBoundingClientRect();
       var x = (event.clientX - box.left) / box.width;
       var y = (event.clientY - box.top) / box.height;
@@ -284,18 +271,18 @@ var KidneyScene = (function () {
         drag = { x: event.clientX, time: now };
       }
     });
-    this.hero.addEventListener("pointerdown", function (event) {
+    this.listen(this.hero, "pointerdown", function (event) {
       if (event.target.closest("button, a")) { return; }
       drag = { x: event.clientX, time: performance.now() };
       self.dragging = true;
       self.hero.classList.add("spinning");
     });
-    window.addEventListener("pointerup", function () {
+    this.listen(window, "pointerup", function () {
       drag = null;
       self.dragging = false;
       self.hero.classList.remove("spinning");
     });
-    this.hero.addEventListener("pointerleave", function () {
+    this.listen(this.hero, "pointerleave", function () {
       self.tiltX.target = 0;
       self.tiltY.target = 0;
       self.pointer = null;
@@ -303,16 +290,47 @@ var KidneyScene = (function () {
       self.lastPointerTime = performance.now() - 2500;
     });
 
-    var resizeObserver = new ResizeObserver(function () { self.resize(); });
-    resizeObserver.observe(this.canvas);
+    this.resizeObserver = new ResizeObserver(function () { self.resize(); });
+    this.resizeObserver.observe(this.canvas);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () { self.drawBackdrop(); });
+      document.fonts.ready.then(function () { if (!self.destroyed) { self.drawBackdrop(); } });
     }
+    this.removeTicker = addTicker(function (dt) { self.tick(dt); });
   }
+
+  // Remember each listener so destroy() can take it off again.
+  KidneyScene.prototype.listen = function (target, name, handler) {
+    target.addEventListener(name, handler);
+    this.listeners.push({ target: target, name: name, handler: handler });
+  };
+
+  // Stop everything and hand the graphics memory back (the hero is leaving the page).
+  KidneyScene.prototype.destroy = function () {
+    this.destroyed = true;
+    clearTimeout(this.revealTimer);
+    if (this.removeTicker) { this.removeTicker(); }
+    if (this.resizeObserver) { this.resizeObserver.disconnect(); }
+    for (var i = 0; i < this.listeners.length; i++) {
+      var listener = this.listeners[i];
+      listener.target.removeEventListener(listener.name, listener.handler);
+    }
+    this.listeners = [];
+    if (this.scene) {
+      this.scene.traverse(function (node) {
+        if (node.geometry) { node.geometry.dispose(); }
+        if (node.material) { node.material.dispose(); }
+      });
+    }
+    if (this.backdropTexture) { this.backdropTexture.dispose(); }
+    if (this.scene && this.scene.environment) { this.scene.environment.dispose(); }
+    if (this.renderer) {
+      this.renderer.dispose();
+      this.renderer.forceContextLoss();
+    }
+  };
 
   // Put the two models together, standing upright: adrenal gland on top, vessels to the right.
   KidneyScene.prototype.buildKidney = function (shellRoot, innerRoot) {
-    var THREE = window.THREE;
     var self = this;
     if (!shellRoot && !innerRoot) { return; }
     var kidney = new THREE.Group();
@@ -546,7 +564,7 @@ var KidneyScene = (function () {
   };
 
   KidneyScene.prototype.tick = function (dt) {
-    if (!this.visible || !this.renderer || this.canvas.clientWidth < 2) { return; }
+    if (!this.renderer || this.canvas.clientWidth < 2) { return; }
     if (this.scroll > this.hero.offsetHeight) { return; }
     this.time += dt;
     this.uniforms.uTime.value = this.time;
@@ -617,7 +635,6 @@ var KidneyScene = (function () {
   };
 
   KidneyScene.prototype.place = function () {
-    var THREE = window.THREE;
     var aspect = this.camera.aspect;
     var halfHeight = this.camera.position.z * Math.tan((this.camera.fov * Math.PI) / 360);
     var size = this.modelSize || { width: 1.6, height: 2, top: 1.2, right: 1 };
@@ -649,3 +666,5 @@ var KidneyScene = (function () {
 
   return KidneyScene;
 })();
+
+export default KidneyScene;
