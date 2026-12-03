@@ -118,6 +118,11 @@ class IlpSolver:
 
         problem.solve(pulp.HiGHS(msg=False))
 
+        # Guard: only trust the answer if the solver says it is the best possible one.
+        status = pulp.LpStatus[problem.status]
+        if status != "Optimal":
+            raise RuntimeError(f"The ILP solver did not find the best plan (status: {status}).")
+
         plan = []
         for k in range(len(rings)):
             if ring_is_taken[k].value() > 0.5:
