@@ -6,7 +6,7 @@ Read [SimplePlan.md](../SimplePlan.md) first for the why. This file covers the h
 
 | Person | Files | Size of the job |
 | --- | --- | --- |
-| **Lead** | `ilp.py`, `compare_solvers.py`, `main.py` | Medium. Also merges PRs and unblocks people. |
+| **Lead** | `ilp.py`, `compare_solvers.py`, `main.py`, `timing.py` | Medium. Also merges PRs and unblocks people. |
 | **Generator** | `pool.py` | Medium |
 | **Matching** | `rings.py`, `demo.py` | Medium |
 | **Heuristics** | `greedy.py`, `exact.py` | Medium-large (the recursion in `exact.py` is the hardest part of the project) |
@@ -363,6 +363,16 @@ Upgrade B3 adds `tissue_sensitivity_table(arrow_pass_chances, n_families, n_pool
 Upgrade B4 adds `realistic_sweep(n_families, n_pools, solver)`: the same sweep on `make_realistic_pool(n, seed, INDIA_BLOOD_MIX)` pools, returning the rows. `main` prints them and a `REALISTIC POOLS:` line. With 100 families and 20 pools the 3-way gain at p = 1 is about 20% and p\* is about 0.74.
 
 Upgrade B5 adds the back-up sweep on the same pools as the headline, printed with `print_backup_table(rows)` and a `WITH BACK-UPS:` line. With 100 families and 20 pools the 3-way gain grows as p falls (+18.8% at p = 0.8, +28.2% at p = 0.5), so there is no crossover. Only the 3-way side gets a back-up, so present it as an extra column, not the headline.
+
+## `timing.py` (Lead): Big-O meets reality (upgrade C1)
+
+One chart that explains why the real runs use the ILP. Run it with `uv run python kidney_swap/timing.py` (about 10 seconds).
+
+- `time_solver(solver, rings, p)` runs `solver.solve` once and returns the seconds (`time.perf_counter()`).
+- `timing_table(sizes, seeds)` makes `make_pool(size, seed)` for every size and seed, finds the rings, and times Greedy, Exact and the ILP at p = 0.8. Each row is the median over the seeds (`middle_value` sorts and takes the middle). Exact is only tried up to `EXACT_MAX_FAMILIES = 20`: Python cannot stop a solve halfway, and on 30 or more families one solve can run for minutes. A `RecursionError` is written as `"too deep"` instead of crashing.
+- `print_timing_table(rows)` and `save_timing_chart(rows, "results/timing.png")` (log scale, so 0.01 ms and 1 s both fit).
+
+Measured (seeds 0–4): Exact takes 0.03 ms at 10 families, 1 ms at 15 and 7 ms at 20, multiplying with each step. The ILP takes 0.7 s at 100 families (about 4,400 rings), and Greedy 2 ms, but Greedy is not always best.
 
 ---
 
