@@ -14,6 +14,12 @@ from rings import ring_value
 class ExactSolver:
     def solve(self, rings, p):
         """Return the list of rings with the highest total ring_value at this p."""
+        # Guard: best_from calls itself once per ring. Python stops a chain of calls at about
+        # 1,000 (RecursionError), and long before that the search is far too slow anyway.
+        if len(rings) > 900:
+            raise ValueError(f"ExactSolver is only for small pools ({len(rings)} rings is too many). "
+                             "Use IlpSolver for big pools.")
+
         self.rings = rings
         self.p = p
         best_value, best_plan = self.best_from(0, [])

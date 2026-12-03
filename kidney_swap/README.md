@@ -6,7 +6,7 @@ Our code goes here, one flat folder with one owner per file:
 | --- | --- |
 | `pool.py` | Generator |
 | `rings.py`, `demo.py` | Matching |
-| `greedy.py`, `exact.py` | Heuristics |
+| `greedy.py`, `exact.py`, `charts.py` | Heuristics |
 | `ilp.py`, `compare_solvers.py`, `main.py`, `timing.py` | Lead |
 | `sweep.py` | Simulation |
 
