@@ -41,7 +41,7 @@ export default function Hero({ sceneRef }) {
   }, [sceneRef]);
 
   function scrollToFirstStep() {
-    document.getElementById("step-swap").scrollIntoView({
+    document.getElementById("card-problem").scrollIntoView({
       behavior: reduceMotion() ? "auto" : "smooth",
       block: "start"
     });
