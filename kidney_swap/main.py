@@ -220,6 +220,20 @@ def print_left_out(summary):
               f"O patient + non-O donor: {averages['o_with_non_o_donor_share']:4.1f}% of those left out")
 
 
+def realistic_sweep(n_families, n_pools, solver):
+    """Run the sweep on realistic pools (make_realistic_pool) instead of make_pool pools.
+
+    In these pools some patients are highly sensitised and very hard to match, as in
+    real programmes. compare_solvers.saidman_benchmark shows they match a published study.
+    We use the Indian blood mix and the same seeds 0, 1, 2, ... as the main sweep.
+    Returns the rows from run_sweep, so main() can print them and web/export_results.py can save them.
+    """
+    realistic_pools = []
+    for seed in range(n_pools):
+        realistic_pools.append(make_realistic_pool(n_families, seed, INDIA_BLOOD_MIX))
+    return run_sweep(realistic_pools, P_VALUES, solver)
+
+
 def main(n_families, n_pools):
     # 1. Make the random pools. Seed 0, 1, 2, ... so every run gives the same pools.
     print(f"Making {n_pools} pools of {n_families} families each...")
@@ -264,16 +278,11 @@ def main(n_families, n_pools):
     print("The sparser the pool (fewer arrows), the more 3-way rings are worth, "
           "so p* goes down.")
 
-    # 8. The same sweep on realistic pools (make_realistic_pool), where some patients are
-    #    highly sensitised and very hard to match. compare_solvers.saidman_benchmark shows
-    #    these pools match a published study. Here we use the Indian blood mix.
+    # 8. The same sweep on realistic pools, where some patients are very hard to match.
     print()
     print(f"Running the same sweep on {n_pools} realistic (Saidman-style, Indian blood mix) pools...")
     print()
-    realistic_pools = []
-    for seed in range(n_pools):
-        realistic_pools.append(make_realistic_pool(n_families, seed, INDIA_BLOOD_MIX))
-    realistic_rows = run_sweep(realistic_pools, P_VALUES, IlpSolver())
+    realistic_rows = realistic_sweep(n_families, n_pools, IlpSolver())
     print_table(realistic_rows)
     print()
 
