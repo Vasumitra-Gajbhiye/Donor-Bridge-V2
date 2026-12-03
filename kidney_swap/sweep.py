@@ -146,6 +146,62 @@ def run_sweep(pools, p_values, solver):
     return rows
 
 
+def gain_at(pools, p, solver):
+    """Return the failure-aware gain (in percent) of 3-way rings over 2-way only, at one value of p.
+
+    It is the same sum as one column of run_sweep, for a single p.
+    """
+    two_way_total = 0.0
+    expected_total = 0.0
+    for pool in pools:
+        rings = find_rings(pool, 3)
+        two_way_rings = []
+        for ring in rings:
+            if len(ring) == 2:
+                two_way_rings.append(ring)
+        two_way_total = two_way_total + plan_value(solver.solve(two_way_rings, p), p)
+        expected_total = expected_total + plan_value(solver.solve(rings, p), p)
+
+    if two_way_total == 0:
+        return 0.0
+    return (expected_total - two_way_total) / two_way_total * 100
+
+
+def find_crossover_by_binary_search(pools, solver, threshold=5.0, low=0.5, high=1.0, steps=9):
+    """Find p* by binary search: the smallest p where the gain is still at least threshold.
+
+    This works because the gain never goes down as p goes up (higher p, rings fail less).
+    Like guessing a number: test the middle, keep the half that holds the answer, repeat.
+    After `steps` halvings the answer is inside a gap of (high - low) / 2**steps.
+    Returns None if even p = high does not reach the threshold.
+    """
+    if gain_at(pools, high, solver) < threshold:
+        return None
+    if gain_at(pools, low, solver) >= threshold:
+        return low
+
+    for step in range(steps):
+        middle = (low + high) / 2
+        if gain_at(pools, middle, solver) >= threshold:
+            high = middle      # middle is good enough, so p* is at middle or below
+        else:
+            low = middle       # middle is too low, so p* is above middle
+    return high
+
+
+def crossover_from_gain_at_one(gain_at_one_percent, threshold=5.0):
+    """Work out p* from one number: the gain at p = 1.
+
+    Every useful 3-way ring swaps out one 2-way swap and adds one more family,
+    so the gain is gain_at_one * (3p - 2) for p above 2/3 (and 0 below).
+    Setting that equal to threshold gives p* = 2/3 + threshold / (3 * gain_at_one).
+    Returns None if 3-way rings never clear the bar, even when every test passes.
+    """
+    if gain_at_one_percent <= threshold:
+        return None
+    return 2 / 3 + threshold / (3 * gain_at_one_percent)
+
+
 if __name__ == "__main__":
     # Try find_crossover on two made-up rows.
     fake_crossover_rows = [
