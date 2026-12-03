@@ -2,7 +2,7 @@
 
 import matplotlib.pyplot as plt
 
-from rings import find_rings, plan_value
+from rings import find_rings, plan_value, plan_value_with_backup
 
 
 def find_crossover(rows, threshold=5.0):
@@ -144,6 +144,71 @@ def run_sweep(pools, p_values, solver):
         rows.append(row)
 
     return rows
+
+
+def run_backup_sweep(pools, p_values, solver):
+    """Like run_sweep, but the 3-way plan is picked and scored WITH back-ups (back-arcs).
+
+    solver must have solve_with_backup (IlpSolver does).
+    Returns one row per p with: p, two_way, three_with_backup, gain_with_backup (percent).
+
+    Careful when presenting this: only the 3-way side gets a back-up. The 2-way swaps get no
+    second chance, so this comparison flatters 3-way rings. It is an extra column, not the headline.
+    """
+    two_way_totals = {}
+    three_with_backup_totals = {}
+    for p in p_values:
+        two_way_totals[p] = 0.0
+        three_with_backup_totals[p] = 0.0
+
+    for pool in pools:
+        rings = find_rings(pool, 3)
+
+        two_way_rings = []
+        for ring in rings:
+            if len(ring) == 2:
+                two_way_rings.append(ring)
+
+        for p in p_values:
+            two_way_plan = solver.solve(two_way_rings, p)
+            backup_plan = solver.solve_with_backup(rings, p, pool.arrows)
+
+            two_way_totals[p] = two_way_totals[p] + plan_value(two_way_plan, p)
+            three_with_backup_totals[p] = three_with_backup_totals[p] + plan_value_with_backup(backup_plan, p, pool.arrows)
+
+    number_of_pools = len(pools)
+    rows = []
+    for p in p_values:
+        two_way = two_way_totals[p] / number_of_pools
+        three_with_backup = three_with_backup_totals[p] / number_of_pools
+
+        if two_way == 0:
+            gain_with_backup = 0
+        else:
+            gain_with_backup = (three_with_backup - two_way) / two_way * 100
+
+        row = {
+            "p": p,
+            "two_way": two_way,
+            "three_with_backup": three_with_backup,
+            "gain_with_backup": gain_with_backup,
+        }
+        rows.append(row)
+
+    return rows
+
+
+def find_backup_crossover(rows, threshold=5.0):
+    """find_crossover, but for the rows from run_backup_sweep (it reads "gain_with_backup").
+
+    find_crossover reads the key "gain_by_expected", so we make copies of the rows
+    that carry the back-up gain under that name, and hand them over.
+    Returns None if the gain never drops below the threshold.
+    """
+    renamed_rows = []
+    for row in rows:
+        renamed_rows.append({"p": row["p"], "gain_by_expected": row["gain_with_backup"]})
+    return find_crossover(renamed_rows, threshold)
 
 
 if __name__ == "__main__":
