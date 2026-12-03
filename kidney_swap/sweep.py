@@ -12,6 +12,11 @@ def find_crossover(rows, threshold=5.0):
     "p" and "gain_by_expected".
     Returns None if the gain never drops below the threshold.
     """
+    # Guard: the rows must go from the highest p down (1.0, 0.9, ...), or the line below means nothing.
+    for index in range(1, len(rows)):
+        if rows[index]["p"] >= rows[index - 1]["p"]:
+            raise ValueError("find_crossover needs rows ordered from the highest p to the lowest.")
+
     for index in range(len(rows)):
         row = rows[index]
 
@@ -85,6 +90,10 @@ def run_sweep(pools, p_values, solver):
     Each row has: p, two_way, three_by_count, three_by_expected, gain_by_count, gain_by_expected.
     The three totals are averages over all the pools. The gains are in percent.
     """
+    # Guard: with no pools we would divide by zero when we take the averages below.
+    if len(pools) == 0:
+        raise ValueError("run_sweep needs at least one pool, but it was given none.")
+
     # Running totals, one number per p. We add each pool's score to these.
     two_way_totals = {}
     three_by_count_totals = {}
@@ -93,6 +102,15 @@ def run_sweep(pools, p_values, solver):
         two_way_totals[p] = 0.0
         three_by_count_totals[p] = 0.0
         three_by_expected_totals[p] = 0.0
+
+    # The count plan with a STATED tie rule (only if the solver has solve_by_count, like IlpSolver).
+    # hasattr(x, "name") asks: does x have something called name?
+    has_tie_rules = hasattr(solver, "solve_by_count")
+    count_two_way_ties_totals = {}
+    count_three_way_ties_totals = {}
+    for p in p_values:
+        count_two_way_ties_totals[p] = 0.0
+        count_three_way_ties_totals[p] = 0.0
 
     for pool in pools:
         # Find every ring once per pool. The rings do not depend on p.
@@ -108,6 +126,11 @@ def run_sweep(pools, p_values, solver):
         # It is still SCORED with the real p below.
         count_plan = solver.solve(rings, 1.0)
 
+        # The same count plan, but with the tie rule chosen by us instead of by HiGHS.
+        if has_tie_rules:
+            count_plan_two_way_ties = solver.solve_by_count(rings, "two_way")
+            count_plan_three_way_ties = solver.solve_by_count(rings, "three_way")
+
         for p in p_values:
             two_way_plan = solver.solve(two_way_rings, p)
             expected_plan = solver.solve(rings, p)
@@ -115,6 +138,10 @@ def run_sweep(pools, p_values, solver):
             two_way_totals[p] = two_way_totals[p] + plan_value(two_way_plan, p)
             three_by_count_totals[p] = three_by_count_totals[p] + plan_value(count_plan, p)
             three_by_expected_totals[p] = three_by_expected_totals[p] + plan_value(expected_plan, p)
+
+            if has_tie_rules:
+                count_two_way_ties_totals[p] = count_two_way_ties_totals[p] + plan_value(count_plan_two_way_ties, p)
+                count_three_way_ties_totals[p] = count_three_way_ties_totals[p] + plan_value(count_plan_three_way_ties, p)
 
     # Turn the totals into averages and gains, one row per p, in the same order as p_values.
     number_of_pools = len(pools)
@@ -141,9 +168,92 @@ def run_sweep(pools, p_values, solver):
             "gain_by_count": gain_by_count,
             "gain_by_expected": gain_by_expected,
         }
+
+        # Extra columns: the count plan under each stated tie rule (the "band" the tie rule creates).
+        if has_tie_rules:
+            three_by_count_two_way_ties = count_two_way_ties_totals[p] / number_of_pools
+            three_by_count_three_way_ties = count_three_way_ties_totals[p] / number_of_pools
+            row["three_by_count_two_way_ties"] = three_by_count_two_way_ties
+            row["three_by_count_three_way_ties"] = three_by_count_three_way_ties
+            if two_way == 0:
+                row["gain_by_count_two_way_ties"] = 0
+                row["gain_by_count_three_way_ties"] = 0
+            else:
+                row["gain_by_count_two_way_ties"] = (three_by_count_two_way_ties - two_way) / two_way * 100
+                row["gain_by_count_three_way_ties"] = (three_by_count_three_way_ties - two_way) / two_way * 100
+
         rows.append(row)
 
     return rows
+
+
+def gain_at(pools, p, solver):
+    """Return the failure-aware gain (in percent) of 3-way rings over 2-way only, at one value of p.
+
+    It is the same sum as one column of run_sweep, for a single p.
+    """
+    two_way_total = 0.0
+    expected_total = 0.0
+    for pool in pools:
+        rings = find_rings(pool, 3)
+        two_way_rings = []
+        for ring in rings:
+            if len(ring) == 2:
+                two_way_rings.append(ring)
+        two_way_total = two_way_total + plan_value(solver.solve(two_way_rings, p), p)
+        expected_total = expected_total + plan_value(solver.solve(rings, p), p)
+
+    if two_way_total == 0:
+        return 0.0
+    return (expected_total - two_way_total) / two_way_total * 100
+
+
+def find_crossover_by_binary_search(pools, solver, threshold=5.0, low=0.5, high=1.0, steps=9):
+    """Find p* by binary search: the smallest p where the gain is still at least threshold.
+
+    This works because the gain never goes down as p goes up (higher p, rings fail less).
+    Like guessing a number: test the middle, keep the half that holds the answer, repeat.
+    After `steps` halvings the answer is inside a gap of (high - low) / 2**steps.
+    Returns None if even p = high does not reach the threshold.
+    """
+    if gain_at(pools, high, solver) < threshold:
+        return None
+    if gain_at(pools, low, solver) >= threshold:
+        return low
+
+    for step in range(steps):
+        middle = (low + high) / 2
+        if gain_at(pools, middle, solver) >= threshold:
+            high = middle      # middle is good enough, so p* is at middle or below
+        else:
+            low = middle       # middle is too low, so p* is above middle
+    return high
+
+
+def crossover_from_gain_at_one(gain_at_one_percent, threshold=5.0):
+    """Work out p* from one number: the gain at p = 1.
+
+    Every useful 3-way ring swaps out one 2-way swap and adds one more family,
+    so the gain is gain_at_one * (3p - 2) for p above 2/3 (and 0 below).
+    Setting that equal to threshold gives p* = 2/3 + threshold / (3 * gain_at_one).
+    Returns None if 3-way rings never clear the bar, even when every test passes.
+    """
+    if gain_at_one_percent <= threshold:
+        return None
+    return 2 / 3 + threshold / (3 * gain_at_one_percent)
+
+
+def print_count_band(rows):
+    """Print how much the by-count gain depends on the tie rule, one line per p."""
+    if "gain_by_count_two_way_ties" not in rows[0]:
+        return
+    print("By-count gain depends on how ties are broken:")
+    print("   p    fewest 3-way (UK rule)   HiGHS's own choice   most 3-way")
+    for row in rows:
+        print(f"{row['p']:4.1f}   "
+              f"{row['gain_by_count_two_way_ties']:21.1f}%   "
+              f"{row['gain_by_count']:17.1f}%   "
+              f"{row['gain_by_count_three_way_ties']:9.1f}%")
 
 
 def run_backup_sweep(pools, p_values, solver):
