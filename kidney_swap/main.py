@@ -5,16 +5,139 @@ p is the chance that one transplant's final tests pass. For each p we compare:
   - three_by_count:    3-way rings allowed, plan picked by raw count (as if p were 1.0)
   - three_by_expected: 3-way rings allowed, plan picked by expected transplants at the real p
 and find the p below which 3-way rings stop being worth it (gain under 5%).
+
+It also shows who is left out: which families get no transplant under the best plan,
+and how many O patients can never be matched because there are too few O donors.
 """
 
 import os
 
-from pool import make_pool
+from pool import make_pool, o_donor_shortfall
+from rings import find_rings, families_left_out, count_blood_pair_types
 from ilp import IlpSolver
 from sweep import run_sweep, print_table, find_crossover, save_chart
 
 P_VALUES = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5]
 CHART_PATH = "results/sweep.png"
+
+
+def count_o_patients_with_non_o_donors(families):
+    """Count the families whose patient is O but whose donor is not O.
+
+    These are the hardest families to help: their donor is wanted by few patients,
+    and their O patient can only take a kidney from an O donor.
+    """
+    total = 0
+    for family in families:
+        if family.patient_blood == "O" and family.donor_blood != "O":
+            total = total + 1
+    return total
+
+
+def left_out_summary(pools, solver):
+    """Work out, on average per pool, who gets no transplant.
+
+    We use the best plan at p = 1.0 (the most families matched), once with only
+    2-way swaps and once with 3-way rings allowed. Every number is an average per pool.
+    Returns a dict, so main() can print it and web/export_results.py can save it.
+    """
+    totals = {
+        "families": 0,
+        "o_patients": 0,
+        "o_donors": 0,
+        "o_shortfall": 0,
+    }
+    # One small dict of totals for each policy.
+    policy_totals = {}
+    for policy in ["two_way", "three_way"]:
+        policy_totals[policy] = {
+            "left_out": 0,
+            "left_out_o_patients": 0,
+            "left_out_o_with_non_o_donor": 0,
+            "pair_types": {},
+        }
+
+    for pool in pools:
+        # Count the O patients and O donors in this pool.
+        for family in pool.families:
+            totals["families"] = totals["families"] + 1
+            if family.patient_blood == "O":
+                totals["o_patients"] = totals["o_patients"] + 1
+            if family.donor_blood == "O":
+                totals["o_donors"] = totals["o_donors"] + 1
+        totals["o_shortfall"] = totals["o_shortfall"] + o_donor_shortfall(pool)
+
+        # The rings for each policy: 2-way swaps only, or 2-way swaps and 3-way rings.
+        all_rings = find_rings(pool, 3)
+        two_way_rings = []
+        for ring in all_rings:
+            if len(ring) == 2:
+                two_way_rings.append(ring)
+        rings_for_policy = {"two_way": two_way_rings, "three_way": all_rings}
+
+        for policy in ["two_way", "three_way"]:
+            plan = solver.solve(rings_for_policy[policy], 1.0)
+            left_out = families_left_out(pool, plan)
+            one_policy = policy_totals[policy]
+
+            one_policy["left_out"] = one_policy["left_out"] + len(left_out)
+            for family in left_out:
+                if family.patient_blood == "O":
+                    one_policy["left_out_o_patients"] = one_policy["left_out_o_patients"] + 1
+            one_policy["left_out_o_with_non_o_donor"] = (
+                one_policy["left_out_o_with_non_o_donor"] + count_o_patients_with_non_o_donors(left_out)
+            )
+
+            # Add this pool's pair-type counts to the running totals.
+            pair_counts = count_blood_pair_types(left_out)
+            for pair_type in pair_counts:
+                if pair_type in one_policy["pair_types"]:
+                    one_policy["pair_types"][pair_type] = one_policy["pair_types"][pair_type] + pair_counts[pair_type]
+                else:
+                    one_policy["pair_types"][pair_type] = pair_counts[pair_type]
+
+    # Turn the totals into averages per pool.
+    n_pools = len(pools)
+    summary = {"pools": n_pools}
+    for key in totals:
+        summary[key] = totals[key] / n_pools
+
+    for policy in ["two_way", "three_way"]:
+        one_policy = policy_totals[policy]
+        averages = {}
+        averages["left_out"] = one_policy["left_out"] / n_pools
+        averages["left_out_o_patients"] = one_policy["left_out_o_patients"] / n_pools
+        averages["left_out_o_with_non_o_donor"] = one_policy["left_out_o_with_non_o_donor"] / n_pools
+        averages["o_patients_matched"] = summary["o_patients"] - averages["left_out_o_patients"]
+
+        # What share of the left-out families are O patients with non-O donors (in percent)?
+        if one_policy["left_out"] > 0:
+            averages["o_with_non_o_donor_share"] = (
+                100 * one_policy["left_out_o_with_non_o_donor"] / one_policy["left_out"]
+            )
+        else:
+            averages["o_with_non_o_donor_share"] = 0.0
+
+        average_pair_types = {}
+        for pair_type in one_policy["pair_types"]:
+            average_pair_types[pair_type] = one_policy["pair_types"][pair_type] / n_pools
+        averages["pair_types"] = average_pair_types
+
+        summary[policy] = averages
+
+    return summary
+
+
+def print_left_out(summary):
+    """Print the left-out summary as a few plain lines."""
+    print("WHO IS LEFT OUT (best plan at p = 1.0, average per pool)")
+    print(f"  O patients: {summary['o_patients']:.1f}   O donors: {summary['o_donors']:.1f}")
+    print(f"  O patients who can never be matched, under any plan: {summary['o_shortfall']:.1f}")
+    for policy, name in [("two_way", "2-way only"), ("three_way", "3-way allowed")]:
+        averages = summary[policy]
+        print(f"  {name:<14} left out: {averages['left_out']:5.1f}   "
+              f"O patients matched: {averages['o_patients_matched']:4.1f}   "
+              f"O patient + non-O donor: {averages['o_with_non_o_donor_share']:4.1f}% of those left out")
 
 
 def main(n_families, n_pools):
@@ -42,7 +165,12 @@ def main(n_families, n_pools):
         print(f"ANSWER: 3-way rings are worth it (5% or more extra expected transplants) "
               f"only while p is above about {crossover:.2f}.")
 
-    # 5. Save the chart.
+    # 5. Who is left out, and why (mostly O patients: there are too few O donors).
+    print()
+    print_left_out(left_out_summary(pools, IlpSolver()))
+    print()
+
+    # 6. Save the chart.
     os.makedirs("results", exist_ok=True)
     save_chart(rows, CHART_PATH)
     print(f"Chart saved to {CHART_PATH}")
