@@ -6,6 +6,7 @@ It is a [Next.js](https://nextjs.org) site, hosted on Vercel.
 | Page | What it does |
 | --- | --- |
 | `/` Home | A glass 3D kidney (look at it with the pointer to light up the inside), then the idea in four steps: swap, ring, risk, answer. Ends on the one-line takeaway. |
+| `/how-it-works` | How the program works, in the order of the talk (rubric items 2 to 5): assumption cards that flip to show measured effects, the five steps (one file each), the four solvers, the take-or-skip search tree, Big-O timings, two checks that agree, and the three demo cases. |
 | `/demo` | The 6-family worked example. Greedy vs Exact at p = 1.0 and 0.6. |
 | `/lab` | Make any pool (same seed gives the same pool as `make_pool`), drag p, and watch 2-way, 3-way by count and 3-way by expected change live. |
 | `/sweep` | The headline result from `main.py` (100 families x 20 pools, ILP) and the crossover p. |
@@ -47,6 +48,7 @@ After that, every push to `main` goes live, and every pull request gets its own 
 | `components/View.jsx` | The box each page sits in; shows it (and plays its entrance) once the intro has gone |
 | `components/Carousel.jsx` | The 2.5D turning ring of cards |
 | `components/PoolGraphCanvas.jsx` + `lib/PoolGraph.js` | A pool drawn as a turning 3D ring of families |
+| `components/how/` | The pieces of the How it works page (assumption cards, five-step pipeline, timeline, solver ladder, search tree, checks, demo cases) |
 | `components/home/` | The pieces of the home page (hero, drawings, risk slider, answer chart, explore) |
 | `components/SpringNumber.jsx`, `SegmentedSwitch.jsx`, `RingCard.jsx`, `DrawnPath.jsx`, `hooks.js` | Small shared pieces |
 | `components/LineChart.jsx` | A small line chart (optional log scale) for the newer pages |
