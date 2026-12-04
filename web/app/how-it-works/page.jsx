@@ -1,12 +1,13 @@
 "use client";
 
 // How it works page: how the program gets from families to an answer.
-// It follows the order of our talk (items 2 to 5 of the presentation rubric):
+// It follows the order of our talk (items 3 to 5 of the presentation rubric):
 //
-//   2. Assumptions:    cards that flip to show what changes when we drop each one.
 //   3. Decomposition:  the five steps (one file each), and the plan we wrote before the code.
 //   4. Algorithm:      four ways to pick a plan, the take-or-skip search, Big-O, and two checks.
 //   5. Demo:           two normal cases and one edge case.
+//
+// Item 2 (assumptions) lives on its own page: app/assumptions/page.jsx.
 //
 // Each screen plays its animation when it scrolls into view (and again next time), like the Answer page.
 // A small rail on the left shows which rubric item is on screen; click a number to jump to it.
@@ -18,7 +19,6 @@ import { reduceMotion } from "@/lib/motion";
 import View from "@/components/View";
 import LineChart from "@/components/LineChart";
 import { tiltWithPointer, useStepsInView } from "@/components/hooks";
-import AssumptionCards from "@/components/how/AssumptionCards";
 import Pipeline from "@/components/how/Pipeline";
 import PlanTimeline from "@/components/how/PlanTimeline";
 import SolverLadder from "@/components/how/SolverLadder";
@@ -26,9 +26,8 @@ import SearchTree from "@/components/how/SearchTree";
 import Referees from "@/components/how/Referees";
 import DemoCases from "@/components/how/DemoCases";
 
-// The four rubric items this page covers, and the screen each one starts on.
+// The three rubric items this page covers, and the screen each one starts on.
 const CHAPTERS = [
-  { number: 2, name: "Assumptions", firstScreen: "hiw-assumptions" },
   { number: 3, name: "Decomposition", firstScreen: "hiw-steps" },
   { number: 4, name: "Algorithm", firstScreen: "hiw-solvers" },
   { number: 5, name: "Demo", firstScreen: "hiw-demo" }
@@ -37,7 +36,6 @@ const CHAPTERS = [
 // Every screen, top to bottom, and the rubric item it belongs to (0 = none).
 const SCREENS = [
   { id: "hiw-intro", chapter: 0 },
-  { id: "hiw-assumptions", chapter: 2 },
   { id: "hiw-steps", chapter: 3 },
   { id: "hiw-plan-first", chapter: 3 },
   { id: "hiw-solvers", chapter: 4 },
@@ -103,7 +101,7 @@ function HowItWorks({ sectionRef }) {
     <>
       <ChapterRail currentChapter={currentChapter} />
 
-      {/* The opening screen: the four parts of the page */}
+      {/* The opening screen: the three parts of the page */}
       <section className={stepClass("takeaway hiw-intro", "hiw-intro")} id="hiw-intro">
         <span className="micro fx">How it works</span>
         <h2 className="takeaway-line fx" style={{ "--i": 1 }}>From families to a plan.</h2>
@@ -120,16 +118,6 @@ function HowItWorks({ sectionRef }) {
             </button>
           ))}
         </div>
-      </section>
-
-      {/* 2. Assumptions */}
-      <section className={stepClass("step hiw-wide", "hiw-assumptions")} id="hiw-assumptions">
-        <div className="step-text">
-          <span className="micro fx">2 · Assumptions</span>
-          <h2 className="step-title hiw-title fx" style={{ "--i": 1 }}>What we kept simple.</h2>
-          <p className="step-line fx" style={{ "--i": 2 }}>Tap a card: what changes if we drop it?</p>
-        </div>
-        <AssumptionCards />
       </section>
 
       {/* 3. Decomposition: the five steps */}

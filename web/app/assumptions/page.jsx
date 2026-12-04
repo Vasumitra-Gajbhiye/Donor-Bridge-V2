@@ -6,6 +6,7 @@
 //      the blood rules, and how one shared p makes rings riskier).
 //   2. Optimisation constraints: the rules the ILP solver obeys (kidney_swap/ilp.py).
 //   3. Data and realism limits: where our numbers are simpler than real life.
+//   4. What if we drop one?: cards that flip to show what changes when we drop each assumption.
 //
 // The numbers match kidney_swap/pool.py and kidney_swap/main.py. The pool size, the number of pools
 // and the 5% bar come from data/results.json, so they match the Sweep page.
@@ -20,6 +21,7 @@ import {
   SensitisationPanel,
   GainBarPanel
 } from "@/components/assumptions/Drawings";
+import DropCards from "@/components/assumptions/DropCards";
 
 export default function AssumptionsPage() {
   return (
@@ -142,6 +144,15 @@ function Assumptions() {
           <SensitisationPanel />
           <GainBarPanel />
         </div>
+      </section>
+
+      {/* 4. What changes if we drop an assumption */}
+      <section className="as-section">
+        <div className="as-section-head">
+          <span className="micro">04 · What if we drop one?</span>
+          <h3 className="ps-heading">Tap a card: what changes without it?</h3>
+        </div>
+        <DropCards />
       </section>
 
       <p className="ps-sources">
