@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The same mark as the top bar logo: a light diamond outline with a red diamond inside. -->
+  <!-- Next.js uses this file as the browser tab icon automatically. -->
+  <rect width="32" height="32" rx="7" fill="#030304"/>
+  <g transform="rotate(45 16 16)">
+    <rect x="6.75" y="6.75" width="18.5" height="18.5" fill="none" stroke="#f3f3f1" stroke-width="1.5"/>
+    <rect x="11" y="11" width="10" height="10" fill="#ff3b2f"/>
+  </g>
+</svg>
