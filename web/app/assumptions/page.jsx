@@ -146,8 +146,8 @@ function Assumptions() {
         </div>
       </section>
 
-      {/* 4. What changes if we drop an assumption */}
-      <section className="as-section">
+      {/* 4. What changes if we drop an assumption (as-drop lets the card pictures move) */}
+      <section className="as-section as-drop">
         <div className="as-section-head">
           <span className="micro">04 · What if we drop one?</span>
           <h3 className="ps-heading">Tap a card: what changes without it?</h3>

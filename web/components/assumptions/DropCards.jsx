@@ -177,7 +177,7 @@ export default function DropCards() {
 }
 
 // A small moving picture for the front of each card (160 wide, 64 tall).
-// Each one loops gently while the screen is in view (the movement is in globals.css).
+// Each one loops gently (the movement is in globals.css, under .as-drop).
 function AssumptionScene({ kind }) {
   let drawing = null;
 
@@ -240,7 +240,7 @@ function AssumptionScene({ kind }) {
       <>
         <circle className="sc-line faint dashed" cx="52" cy="32" r="31" />
         {dots}
-        <text className="sc-big" x="100" y="40">100</text>
+        <text className="sc-big" x="100" y="40">{poolFamilies}</text>
       </>
     );
   }
