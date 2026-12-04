@@ -420,6 +420,70 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .empty-note { display: grid; gap: 10px; align-content: center; justify-items: start; height: 100%; }
 .empty-note code { font: 400 12.5px/1.5 var(--mono); color: var(--ink-2); padding: 8px 10px; border: 1px solid var(--line-2); overflow-wrap: anywhere; }
 
+/* ---------- answer: scrolling screens, like home ---------- */
+#view-answer.active, #view-answer.leaving { display: block; padding: 0; scroll-snap-type: y proximity; }
+#view-answer .step:first-child { border-top: 0; }
+.takeaway-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* 1. verdict: two choices, the winner lights up */
+.choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 6px; }
+.choice { display: grid; justify-items: center; gap: 14px; padding: 22px 12px; border: 1px solid var(--line); color: var(--ink-3); opacity: 0.55; transition: border-color 0.4s, background 0.4s, color 0.4s, opacity 0.4s, transform 0.7s var(--spring); }
+.choice.on { opacity: 1; color: var(--ink); border-color: rgba(255, 255, 255, 0.5); background: rgba(255, 255, 255, 0.045); transform: scale(1.03); }
+.choice.red.on { border-color: var(--red); background: var(--red-soft); }
+.choice b { font: 300 clamp(22px, 2vw, 32px)/1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+.choice svg { width: 100%; max-width: 130px; height: auto; overflow: visible; }
+.choice svg path { fill: none; stroke: currentColor; stroke-width: 1.6; }
+.choice svg rect { fill: var(--bg); stroke: currentColor; stroke-width: 1.6; }
+.choice.red.on svg path { stroke: var(--red); }
+.meter { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+.meter .panel-label b { font: 200 clamp(40px, 4vw, 64px)/0.9 var(--display); letter-spacing: -0.04em; }
+.meter-track { position: relative; height: 12px; background: rgba(255, 255, 255, 0.06); }
+.meter-track i { position: absolute; inset: 0 auto 0 0; background: var(--ink-3); transition: width 0.8s var(--spring), background 0.4s; }
+.meter-track.pass i { background: var(--ink); }
+.meter-mark { position: absolute; top: -7px; bottom: -7px; width: 1px; background: var(--red); }
+.meter-scale { position: relative; height: 16px; }
+.meter-bar-label { position: absolute; top: 0; transform: translateX(-50%); color: var(--red); white-space: nowrap; }
+
+/* 2. why a 5% bar: three cost tiles */
+.cost-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.cost-top b { font: 200 clamp(64px, 7vw, 112px)/0.85 var(--display); letter-spacing: -0.05em; }
+.cost-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+.cost { display: grid; justify-items: center; align-content: start; gap: 16px; padding: 24px 12px; border: 1px solid var(--line); text-align: center; }
+.cost b { font: 300 clamp(17px, 1.4vw, 22px)/1.2 var(--display); letter-spacing: -0.01em; }
+.cost svg { width: 100%; max-width: 120px; height: auto; overflow: visible; }
+.cost svg .ink, .cost svg .red, .cost svg .faint { fill: none; stroke-width: 1.6; }
+.cost svg .ink { stroke: var(--ink); }
+.cost svg .red { stroke: var(--red); }
+.cost svg rect.red { fill: var(--red-soft); }
+.cost svg .faint { stroke: var(--ink-4); }
+
+/* 3. evidence: bars grow up from the floor when the screen comes into view */
+.answer-bars-fig .gain-bar { fill: rgba(255, 255, 255, 0.14); stroke: var(--ink-3); stroke-width: 1; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 1.1s var(--spring); transition-delay: calc(var(--i, 0) * 90ms + 250ms); }
+.answer-bars-fig .gain-bar.pass { fill: var(--ink); stroke: var(--ink); }
+.step.in .answer-bars-fig .gain-bar { transform: scaleY(1); }
+.answer-bars-fig .bar-val { font-size: 13px; letter-spacing: 0.04em; fill: var(--ink-3); opacity: 0; transition: opacity 0.6s var(--out); transition-delay: calc(var(--i, 0) * 90ms + 700ms); }
+.answer-bars-fig .bar-val.pass { fill: var(--ink); }
+.step.in .answer-bars-fig .bar-val { opacity: 1; }
+
+/* 4. real hospitals: a ruler of p with the band they sit in */
+.ruler-svg { width: 100%; height: auto; max-height: 56vh; overflow: visible; }
+.ruler-svg text { font: 500 16px var(--display); letter-spacing: 0.18em; fill: var(--ink-3); text-anchor: middle; }
+.ruler-svg .side { stroke-width: 3; }
+.ruler-svg .side.swaps { stroke: var(--ink-3); }
+.ruler-svg .side.rings { stroke: var(--red); }
+.ruler-svg .side-text { fill: var(--ink-2); }
+.ruler-svg .side-text.red { fill: var(--red); }
+.ruler-svg .tick { stroke: var(--ink-3); }
+.ruler-svg .tick-text { font-size: 17px; letter-spacing: 0.08em; }
+.ruler-svg .cut { stroke: var(--red); stroke-width: 1.4; stroke-dasharray: 2 5; }
+.ruler-svg .cut-text { font: 200 48px var(--display); letter-spacing: -0.03em; fill: var(--red); }
+.ruler-svg .axis-text { text-anchor: end; font-size: 13px; fill: var(--ink-3); }
+.ruler-svg .band { fill: rgba(255, 255, 255, 0.07); stroke: none; }
+.ruler-svg .bracket { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.ruler-svg .band-text { fill: var(--ink); }
+.ruler-svg .real-band { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleX(0); opacity: 0; transition: transform 1.2s var(--spring) 0.5s, opacity 0.6s var(--out) 0.5s; }
+.step.in .ruler-svg .real-band { transform: none; opacity: 1; }
+
 /* tooltip */
 .tip { position: fixed; z-index: 40; pointer-events: none; padding: 9px 11px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.4s var(--spring); display: grid; gap: 4px; background: var(--glass-solid); }
 .tip.show { opacity: 1; transform: none; }
@@ -441,7 +505,9 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .stage { order: -1; min-height: 360px; height: 52vh; }
   #view-demo .stage-grid > .panel:first-child { order: 1; }
   .panel { overflow: visible; }
-  #view-home > * + * { margin-top: 0; }
+  #view-home > * + *, #view-answer > * + * { margin-top: 0; }
+  .cost-grid { grid-template-columns: minmax(0, 1fr); }
+  .cost { grid-template-columns: 96px minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; padding: 14px 12px; }
   .hw { font-size: 17vw; }
   .hw-1 { top: 17%; }
   .scroll-cue { display: none; }

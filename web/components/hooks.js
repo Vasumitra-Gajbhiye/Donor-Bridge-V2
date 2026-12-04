@@ -60,6 +60,37 @@ export function useElementSize(elementRef) {
   return size;
 }
 
+// Which screens of a scrolling page are on screen right now.
+// Each screen needs an id and the class "step" or "takeaway". It gives back an object
+// like { "answer-why": true }, so a screen can get the "in" class and play its animation.
+export function useStepsInView(sectionRef) {
+  const [stepsIn, setStepsIn] = useState({});
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) {
+      return;
+    }
+    const inNow = {};
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          inNow[entry.target.id] = entry.isIntersecting;
+        }
+        setStepsIn(Object.assign({}, inNow));
+      },
+      { root: section, threshold: 0.25 }
+    );
+    const steps = section.querySelectorAll(".step, .takeaway");
+    for (const step of steps) {
+      observer.observe(step);
+    }
+    return () => observer.disconnect();
+  }, [sectionRef]);
+
+  return stepsIn;
+}
+
 // The style that colours a range slider's track up to its thumb.
 export function sliderFill(value, min, max) {
   const fraction = (value - min) / (max - min);

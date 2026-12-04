@@ -20,6 +20,28 @@ export function crossoverText() {
   return crossover.toFixed(2);
 }
 
+// The gain (by expected, in %) at any p, even one between the tested values (say 0.83).
+// It draws a straight line between the two tested p values either side of it.
+export function gainAt(p) {
+  const first = sweepRows[0];
+  const last = sweepRows[sweepRows.length - 1];
+  if (p >= Number(first.p)) {
+    return Number(first.gain_by_expected);
+  }
+  if (p <= Number(last.p)) {
+    return Number(last.gain_by_expected);
+  }
+  for (let i = 0; i < sweepRows.length - 1; i++) {
+    const higher = sweepRows[i];
+    const lower = sweepRows[i + 1];
+    if (p <= Number(higher.p) && p >= Number(lower.p)) {
+      const part = (p - Number(lower.p)) / (Number(higher.p) - Number(lower.p));
+      return Number(lower.gain_by_expected) + (Number(higher.gain_by_expected) - Number(lower.gain_by_expected)) * part;
+    }
+  }
+  return Number(last.gain_by_expected);
+}
+
 // Same idea as find_crossover in sweep.py: the first p where row[key] drops under the threshold,
 // found by drawing a straight line between the two rows either side of it.
 export function pBelow(key, threshold) {
