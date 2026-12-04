@@ -91,6 +91,43 @@ export function useStepsInView(sectionRef) {
   return stepsIn;
 }
 
+// Which blocks of a scrolling page have been seen at least once.
+// Each block needs an id and the class "ps-block". It gives back an object like
+// { "ps-catch": true }. Unlike useStepsInView, a block stays true once it has been seen,
+// so it fades in the first time and then just stays put.
+export function useBlocksSeen(sectionRef) {
+  const [blocksSeen, setBlocksSeen] = useState({});
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) {
+      return;
+    }
+    const seenSoFar = {};
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            seenSoFar[entry.target.id] = true;
+            // It has been seen, so there is no need to keep watching it.
+            observer.unobserve(entry.target);
+          }
+        }
+        setBlocksSeen(Object.assign({}, seenSoFar));
+      },
+      // A block counts as seen once a little of it is above the bottom 15% of the screen.
+      { root: section, threshold: 0.15, rootMargin: "0px 0px -15% 0px" }
+    );
+    const blocks = section.querySelectorAll(".ps-block");
+    for (const block of blocks) {
+      observer.observe(block);
+    }
+    return () => observer.disconnect();
+  }, [sectionRef]);
+
+  return blocksSeen;
+}
+
 // The style that colours a range slider's track up to its thumb.
 export function sliderFill(value, min, max) {
   const fraction = (value - min) / (max - min);

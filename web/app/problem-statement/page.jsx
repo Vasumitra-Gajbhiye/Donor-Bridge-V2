@@ -12,14 +12,17 @@
 //
 // The India numbers come from research_notes/Making DonorBridge impressive/india_policy_context.md.
 // The pool size and the 5% bar come from data/results.json, so they match the Sweep page.
+//
+// Each section fills about one screen, and fades up gently the first time it scrolls into view.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import RESULTS from "@/lib/results";
 import View from "@/components/View";
 import SegmentedSwitch from "@/components/SegmentedSwitch";
 import SpringNumber from "@/components/SpringNumber";
 import { SwapDrawing } from "@/components/home/StoryDrawings";
+import { useBlocksSeen } from "@/components/hooks";
 
 // The values of p you can pick in the "catch" section (the same ones the sweep uses).
 const P_OPTIONS = [
@@ -63,14 +66,25 @@ const TIMELINE = [
 ];
 
 export default function ProblemStatementPage() {
+  const sectionRef = useRef(null);
   return (
-    <View id="view-problem-statement" label="Problem statement">
-      <ProblemStatement />
+    <View id="view-problem-statement" label="Problem statement" sectionRef={sectionRef}>
+      <ProblemStatement sectionRef={sectionRef} />
     </View>
   );
 }
 
-function ProblemStatement() {
+function ProblemStatement({ sectionRef }) {
+  const blocksSeen = useBlocksSeen(sectionRef);
+
+  // "ps-block" plus "in" once the block has scrolled into view (that starts its fade-up).
+  function blockClass(id) {
+    if (blocksSeen[id]) {
+      return "ps-block in";
+    }
+    return "ps-block";
+  }
+
   const families = RESULTS.sweep.families;
   const pools = RESULTS.sweep.pools;
   const threshold = Number(RESULTS.sweep.threshold);
@@ -85,8 +99,8 @@ function ProblemStatement() {
       </div>
 
       {/* 1. The situation */}
-      <section className="ps-block">
-        <div className="ps-text" data-in="" style={{ "--i": 1 }}>
+      <section className={blockClass("ps-situation")} id="ps-situation">
+        <div className="ps-text fx">
           <span className="micro">The situation</span>
           <h3 className="ps-heading">A willing donor whose kidney does not fit.</h3>
           <p className="ps-line">
@@ -95,7 +109,7 @@ function ProblemStatement() {
             body would reject it. The family has a donor who wants to give, and still no transplant.
           </p>
         </div>
-        <div className="panel glass" data-in="" style={{ "--i": 2 }}>
+        <div className="panel glass fx" style={{ "--i": 1 }}>
           {INDIA_NUMBERS.map((number) => (
             <div className="ps-stat" key={number.big}>
               <b className="num">{number.big}</b>
@@ -106,8 +120,8 @@ function ProblemStatement() {
       </section>
 
       {/* 2. The fix */}
-      <section className="ps-block">
-        <div className="ps-text" data-in="" style={{ "--i": 3 }}>
+      <section className={blockClass("ps-fix")} id="ps-fix">
+        <div className="ps-text fx">
           <span className="micro">The fix</span>
           <h3 className="ps-heading">Families swap donors.</h3>
           <p className="ps-line">
@@ -119,14 +133,14 @@ function ProblemStatement() {
             to 1. This is a 3-way ring. So far, 92% of India&apos;s swaps have been 2-way.
           </p>
         </div>
-        <div className="panel glass ps-visual" data-in="" style={{ "--i": 4 }}>
+        <div className="panel glass ps-visual fx" style={{ "--i": 1 }}>
           <SwapDrawing />
         </div>
       </section>
 
       {/* 3. The catch */}
-      <section className="ps-block">
-        <div className="ps-text">
+      <section className={blockClass("ps-catch")} id="ps-catch">
+        <div className="ps-text fx">
           <span className="micro">The catch</span>
           <h3 className="ps-heading">One failed test cancels the whole ring.</h3>
           <p className="ps-line">
@@ -142,8 +156,8 @@ function ProblemStatement() {
       </section>
 
       {/* 4. The choice */}
-      <section className="ps-block">
-        <div className="ps-text">
+      <section className={blockClass("ps-choice")} id="ps-choice">
+        <div className="ps-text fx">
           <span className="micro">The choice</span>
           <h3 className="ps-heading">Each family can only be in one ring.</h3>
           <p className="ps-line">
@@ -155,7 +169,7 @@ function ProblemStatement() {
             pick the best set by hand, so a program has to pick it. The set it picks is called a plan.
           </p>
         </div>
-        <div className="panel glass">
+        <div className="panel glass fx" style={{ "--i": 1 }}>
           <span className="micro">Example · Family 1 is in both options</span>
           <div className="read-row">
             <i></i>
@@ -175,8 +189,8 @@ function ProblemStatement() {
       </section>
 
       {/* 5. Why now */}
-      <section className="ps-block">
-        <div className="ps-text">
+      <section className={blockClass("ps-why-now")} id="ps-why-now">
+        <div className="ps-text fx">
           <span className="micro">Why it matters now</span>
           <h3 className="ps-heading">India is still deciding.</h3>
           <p className="ps-line">
@@ -185,7 +199,7 @@ function ProblemStatement() {
             narrow way.
           </p>
         </div>
-        <div className="panel glass">
+        <div className="panel glass fx" style={{ "--i": 1 }}>
           {TIMELINE.map((event) => (
             <div className="ps-event" key={event.when}>
               <span className="micro on">{event.when}</span>
@@ -196,8 +210,8 @@ function ProblemStatement() {
       </section>
 
       {/* 6. Our problem statement */}
-      <section className="ps-block">
-        <div className="ps-text">
+      <section className={blockClass("ps-question")} id="ps-question">
+        <div className="ps-text fx">
           <span className="micro">Our problem statement</span>
           <p className="ps-question">
             At what final-test success rate <span className="var">p</span> do 3-way rings stop being worth it?
@@ -212,7 +226,7 @@ function ProblemStatement() {
             <Link className="text-btn card-btn" href="/answer">See the answer</Link>
           </div>
         </div>
-        <div className="panel glass">
+        <div className="panel glass fx" style={{ "--i": 1 }}>
           <span className="micro">What we kept simple</span>
           <ul className="ps-list">
             <li>Real patient data is private, so we make up {pools} groups of {families} families each.</li>
@@ -253,7 +267,7 @@ function CatchPanel() {
   }
 
   return (
-    <div className="panel glass">
+    <div className="panel glass fx" style={{ "--i": 1 }}>
       <span className="micro"><span className="var">p</span> · chance one test passes</span>
       <SegmentedSwitch id="problem-p" label="p" options={P_OPTIONS} value={p} onChange={setP} />
       <div className="read-row">
