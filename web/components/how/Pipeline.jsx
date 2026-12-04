@@ -8,6 +8,7 @@
 import { useEffect, useState } from "react";
 import RESULTS from "@/lib/results";
 import { reduceMotion } from "@/lib/motion";
+import { Comet, FamilyPair } from "@/components/how/Sketch";
 
 const STEPS = [
   {
@@ -90,7 +91,7 @@ export default function Pipeline({ active }) {
   return (
     <div className="hiw-pipeline">
       <div className="hiw-flow">
-        <div className="hiw-flow-track" aria-hidden="true"><i></i></div>
+        <div className="hiw-flow-track" aria-hidden="true"><i></i><i></i><i></i></div>
         {STEPS.map((oneStep, index) => {
           let className = "hiw-node fx";
           if (index === shown) {
@@ -129,70 +130,110 @@ export default function Pipeline({ active }) {
   );
 }
 
-// A small drawing for each step.
+// A small drawing for each step (96 wide, 56 tall). It plays its movement while its step is lit.
 function StepGlyph({ kind }) {
   let drawing = null;
 
   if (kind === "pool") {
-    // A grid of families.
-    const boxes = [];
+    // Families pop in one by one. Two are let go: their own donor could give, so they need no swap.
+    const pairs = [];
+    let order = 0;
     for (let row = 0; row < 3; row++) {
       for (let column = 0; column < 4; column++) {
-        boxes.push(<rect key={row + "-" + column} className="box" x={8 + column * 14} y={6 + row * 13} width="7" height="7" />);
+        const x = 18 + column * 20;
+        const y = 10 + row * 18;
+        const letGo = (row === 0 && column === 2) || (row === 2 && column === 1);
+        pairs.push(
+          <g key={row + "-" + column} className={letGo ? "pg-pop gone" : "pg-pop"} style={{ "--o": order }}>
+            <FamilyPair x={x} y={y} size={5} lit={!letGo} />
+          </g>
+        );
+        order = order + 1;
       }
     }
-    drawing = <>{boxes}</>;
+    drawing = <>{pairs}</>;
   }
+
   if (kind === "rings") {
-    // Four families with faint arrows, and one ring of three lit up.
+    // Five families and every arrow between them (faint). One ring of three lights up, with a pulse running round.
+    const spots = [
+      { x: 20, y: 12 },
+      { x: 76, y: 12 },
+      { x: 88, y: 42 },
+      { x: 48, y: 48 },
+      { x: 8, y: 42 }
+    ];
+    const web = "M20 12 L76 12 M20 12 L88 42 M76 12 L48 48 M8 42 L76 12 M8 42 L88 42 M20 12 L8 42";
+    const ring = "M20 12 L48 48 L8 42 Z";
+    const boxes = [];
+    for (let i = 0; i < spots.length; i++) {
+      boxes.push(<rect key={i} className="pg-box" x={spots[i].x - 4} y={spots[i].y - 4} width="8" height="8" />);
+    }
     drawing = (
       <>
-        <path className="faint" d="M12 10 L60 10 M12 10 L36 40 M60 10 L36 40 M12 10 L60 40" />
-        <path className="red" d="M60 10 L36 40 L12 10 Z" />
-        <rect className="box" x="8" y="6" width="8" height="8" />
-        <rect className="box" x="56" y="6" width="8" height="8" />
-        <rect className="box" x="32" y="36" width="8" height="8" />
+        <path className="sc-line faint" d={web} />
+        <path className="sc-line red pg-draw" d={ring} pathLength="100" />
+        <Comet d={ring} order={0} className="slow" />
+        {boxes}
       </>
     );
   }
+
   if (kind === "value") {
-    // Three tests that must all pass.
+    // A kidney must get through k tests in a row. Each gate lights as the pulse passes it.
+    const gates = [];
+    for (let i = 0; i < 3; i++) {
+      const x = 16 + i * 28;
+      gates.push(
+        <g key={i} className="pg-gate" style={{ "--o": i }}>
+          <rect x={x} y="10" width="16" height="22" />
+          <text x={x + 8} y="25">p</text>
+        </g>
+      );
+    }
     drawing = (
       <>
-        <rect className="ink" x="6" y="14" width="16" height="16" />
-        <rect className="ink" x="28" y="14" width="16" height="16" />
-        <rect className="red" x="50" y="14" width="16" height="16" />
-        <path className="ink" d="M10 22 L13 26 L19 18 M32 22 L35 26 L41 18 M54 22 L57 26 L63 18" />
+        <path className="sc-line faint" d="M2 21 L94 21" />
+        {gates}
+        <Comet d="M2 21 L94 21" order={0} className="slow" />
+        <text className="pg-formula" x="48" y="50">k × p<tspan dy="-4" fontSize="7">k</tspan></text>
       </>
     );
   }
+
   if (kind === "plan") {
-    // Six families: one swap (white) and one ring (red) chosen, none shared.
+    // Several rings that overlap (dashed). The plan keeps a swap and a ring that share no family.
     drawing = (
       <>
-        <path className="ink" d="M10 24 L26 24" />
-        <path className="red" d="M42 8 L64 24 L42 40 Z" />
-        <rect className="box" x="6" y="20" width="8" height="8" />
-        <rect className="box" x="22" y="20" width="8" height="8" />
-        <rect className="box" x="38" y="4" width="8" height="8" />
-        <rect className="box" x="60" y="20" width="8" height="8" />
-        <rect className="box" x="38" y="36" width="8" height="8" />
+        <path className="sc-line faint dashed" d="M30 30 L56 8 L56 50 Z M30 30 L70 30" />
+        <path className="sc-line ink pg-draw" d="M10 30 L30 30" pathLength="100" />
+        <path className="sc-line red pg-draw late" d="M56 8 L86 30 L56 50 Z" pathLength="100" />
+        <rect className="pg-box on" x="6" y="26" width="8" height="8" />
+        <rect className="pg-box on" x="26" y="26" width="8" height="8" />
+        <rect className="pg-box on red" x="52" y="4" width="8" height="8" />
+        <rect className="pg-box on red" x="82" y="26" width="8" height="8" />
+        <rect className="pg-box on red" x="52" y="46" width="8" height="8" />
+        <rect className="pg-box" x="66" y="26" width="8" height="8" />
       </>
     );
   }
+
   if (kind === "sweep") {
-    // The gain falling as p falls, and the dashed cut-off.
+    // The gain from rings falls as p falls. A dot rides the curve, and the dashed cut-off waits for it.
+    const curve = "M8 10 C30 12, 44 22, 56 34 S80 48, 92 50";
     drawing = (
       <>
-        <path className="faint" d="M6 44 L68 44 M6 4 L6 44" />
-        <path className="ink" d="M8 10 L22 18 L36 26 L50 34 L66 36" />
-        <path className="red dashed" d="M30 4 L30 44" />
+        <path className="sc-line faint" d="M6 52 L94 52 M6 4 L6 52" />
+        <path className="sc-line faint dashed" d="M6 40 L94 40" />
+        <path className="sc-line ink pg-draw" d={curve} pathLength="100" />
+        <Comet d={curve} order={0} className="slow" />
+        <path className="sc-line red dashed pg-cut" d="M62 4 L62 52" />
       </>
     );
   }
 
   return (
-    <svg className="hiw-icon" viewBox="0 0 72 48" aria-hidden="true">
+    <svg className="hiw-glyph" viewBox="0 0 96 56" aria-hidden="true">
       {drawing}
     </svg>
   );

@@ -12,6 +12,7 @@
 
 import { useState } from "react";
 import RESULTS from "@/lib/results";
+import { Comet, FamilyPair } from "@/components/how/Sketch";
 
 const SOURCE_TEXT = {
   code: "Our code",
@@ -151,7 +152,7 @@ export default function AssumptionCards() {
             >
               <span className="hiw-card-inner">
                 <span className="hiw-face hiw-front">
-                  <AssumptionIcon kind={card.key} />
+                  <AssumptionScene kind={card.key} />
                   <b>{card.front}</b>
                 </span>
                 <span className="hiw-face hiw-back">
@@ -172,112 +173,188 @@ export default function AssumptionCards() {
   );
 }
 
-// A small line drawing for the front of each card.
-function AssumptionIcon({ kind }) {
+// A small moving picture for the front of each card (160 wide, 64 tall).
+// Each one loops gently while the screen is in view (the movement is in globals.css).
+function AssumptionScene({ kind }) {
   let drawing = null;
 
   if (kind === "length") {
-    // Three families in a ring, and a fourth one (faint, crossed out) that is not allowed in.
+    // A ring of three families with pulses running round it.
+    // A fourth family tries to join, and bounces off a red bar.
+    const top = { x: 40, y: 14 };
+    const right = { x: 64, y: 50 };
+    const left = { x: 16, y: 50 };
+    const ring = "M40 22 L60 44 M58 50 L22 50 M18 43 L36 21";
     drawing = (
       <>
-        <path className="ink" d="M20 10 L36 38 L4 38 Z" />
-        <rect className="box" x="16" y="6" width="8" height="8" />
-        <rect className="box" x="32" y="34" width="8" height="8" />
-        <rect className="box" x="0" y="34" width="8" height="8" />
-        <rect className="faint" x="56" y="20" width="8" height="8" />
-        <path className="red" d="M52 16 L68 32" />
+        <path className="sc-line red" d={ring} />
+        <Comet d="M40 22 L60 44" order={0} />
+        <Comet d="M58 50 L22 50" order={1} />
+        <Comet d="M18 43 L36 21" order={2} />
+        <FamilyPair x={top.x} y={top.y} size={6} lit={true} />
+        <FamilyPair x={right.x} y={right.y} size={6} lit={true} />
+        <FamilyPair x={left.x} y={left.y} size={6} lit={true} />
+        <path className="sc-wall" d="M92 18 L92 46" />
+        <g className="sc-bounce">
+          <path className="sc-line faint dashed" d="M98 32 L118 32" />
+          <FamilyPair x={128} y={32} size={6} faded={true} />
+        </g>
+        <text className="sc-note" x="146" y="36">4th</text>
       </>
     );
   }
+
   if (kind === "tissue") {
-    // Five dots of exactly the same size: every patient is the same.
-    const dots = [];
-    for (let i = 0; i < 5; i++) {
-      dots.push(<circle key={i} className="ink" cx={8 + i * 14} cy="24" r="5" />);
+    // Six patients, each with exactly the same chance (the same slice of a circle) of passing.
+    const pies = [];
+    for (let i = 0; i < 6; i++) {
+      const x = 15 + i * 26;
+      pies.push(
+        <g key={i}>
+          <circle className="sc-pie-back" cx={x} cy="30" r="9" />
+          <circle className="sc-pie" cx={x} cy="30" r="9" pathLength="100" transform={"rotate(-90 " + x + " 30)"} />
+          <circle className="sc-dot" cx={x} cy="30" r="2" />
+          <text className="sc-note" x={x} y="56">p</text>
+        </g>
+      );
     }
-    drawing = <>{dots}</>;
+    drawing = <>{pies}</>;
   }
+
   if (kind === "size") {
-    // One ring of families of a fixed size.
-    const boxes = [];
-    for (let i = 0; i < 10; i++) {
-      const angle = (i / 10) * Math.PI * 2;
-      const x = 36 + Math.cos(angle) * 26 - 3;
-      const y = 24 + Math.sin(angle) * 17 - 3;
-      boxes.push(<rect key={i} className="box" x={x.toFixed(1)} y={y.toFixed(1)} width="6" height="6" />);
+    // A hundred families packed in a sunflower pattern: one pool, always the same size.
+    // A red ripple runs out from the middle, through every family in turn.
+    // Each dot sits a little further out, turned by the "golden angle" (about 137.5 degrees).
+    const dots = [];
+    for (let i = 0; i < 100; i++) {
+      const angle = i * 2.39996;
+      const distance = 2.8 * Math.sqrt(i + 0.5);
+      const x = 52 + Math.cos(angle) * distance;
+      const y = 32 + Math.sin(angle) * distance;
+      dots.push(<circle key={i} className="sc-seed" cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.3" style={{ "--o": i }} />);
     }
-    drawing = <>{boxes}</>;
+    drawing = (
+      <>
+        <circle className="sc-line faint dashed" cx="52" cy="32" r="31" />
+        {dots}
+        <text className="sc-big" x="100" y="40">100</text>
+      </>
+    );
   }
+
   if (kind === "backup") {
-    // A ring with one broken arrow (red) and nothing to fall back on.
+    // A ring whose bottom arrow snaps. With no back-up, the whole ring goes dark.
+    // On the right, an empty dashed slot where a back-up family would be.
     drawing = (
       <>
-        <path className="ink" d="M36 8 L60 40" />
-        <path className="ink" d="M12 40 L36 8" />
-        <path className="red" d="M60 40 L42 40 M30 40 L12 40" />
-        <path className="red" d="M33 35 L39 45 M39 35 L33 45" />
+        <g className="sc-doomed">
+          <path className="sc-line ink" d="M40 22 L60 44 M18 43 L36 21" />
+          <path className="sc-snap" d="M58 50 L22 50" pathLength="100" />
+          <FamilyPair x={40} y={14} size={6} lit={true} />
+          <FamilyPair x={64} y={50} size={6} lit={true} />
+          <FamilyPair x={16} y={50} size={6} lit={true} />
+        </g>
+        <g className="sc-crack">
+          <path d="M36 44 L42 50 L37 56" />
+          <path d="M44 45 L46 50 L43 55" />
+        </g>
+        <rect className="sc-line faint dashed" x="112" y="18" width="28" height="28" />
+        <text className="sc-note" x="126" y="36">?</text>
+        <path className="sc-line faint dashed" d="M76 32 L106 32" />
       </>
     );
   }
+
   if (kind === "rounds") {
-    // A calendar with one day ringed: we match only once.
-    const days = [];
-    for (let row = 0; row < 3; row++) {
-      for (let column = 0; column < 5; column++) {
-        let className = "faint";
-        if (row === 1 && column === 2) {
-          className = "red";
-        }
-        days.push(<rect key={row + "-" + column} className={className} x={10 + column * 11} y={12 + row * 10} width="7" height="6" />);
+    // Twelve months in a row. Matching happens in only one of them (the red pulse).
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+      const x = 14 + i * 12;
+      let className = "sc-month";
+      if (i === 3) {
+        className = "sc-month on";
       }
+      months.push(<rect key={i} className={className} x={x - 3} y="29" width="6" height="6" />);
     }
     drawing = (
       <>
-        <path className="ink" d="M6 6 L66 6" />
-        {days}
+        <path className="sc-line faint" d="M6 32 L152 32" />
+        <path className="sc-line faint" d="M148 28 L153 32 L148 36" />
+        {months}
+        <circle className="sc-ripple" cx="50" cy="32" r="6" />
+        <circle className="sc-ripple late" cx="50" cy="32" r="6" />
+        <text className="sc-note" x="50" y="56">once</text>
       </>
     );
   }
+
   if (kind === "bar") {
-    // Two bars and a red dashed line they must clear.
+    // Gains that shrink as p falls, and the red dashed bar they must clear.
+    const heights = [40, 33, 26, 18, 11, 5];
+    const bars = [];
+    for (let i = 0; i < heights.length; i++) {
+      let className = "sc-bar";
+      if (58 - heights[i] > 30) {
+        className = "sc-bar under";
+      }
+      bars.push(
+        <rect key={i} className={className} x={10 + i * 22} y={58 - heights[i]} width="13" height={heights[i]} style={{ "--o": i }} />
+      );
+    }
     drawing = (
       <>
-        <rect className="ink" x="14" y="22" width="14" height="22" />
-        <rect className="ink" x="42" y="10" width="14" height="34" />
-        <path className="red dashed" d="M4 18 L68 18" />
+        <path className="sc-line faint" d="M4 58 L148 58" />
+        {bars}
+        <path className="sc-line red dashed" d="M4 30 L148 30" />
+        <text className="sc-note red" x="156" y="33">5%</text>
       </>
     );
   }
+
   if (kind === "fair") {
-    // A row of people of the same height.
+    // Seven patients of different blood groups, all drawn the same size: each counts as one.
+    const groups = ["O", "A", "B", "O", "AB", "B", "O"];
     const people = [];
-    for (let i = 0; i < 4; i++) {
-      const x = 12 + i * 16;
+    for (let i = 0; i < groups.length; i++) {
+      const x = 12 + i * 22;
       people.push(
-        <g key={i}>
-          <circle className="ink" cx={x} cy="14" r="4" />
-          <path className="ink" d={"M" + (x - 5) + " 40 L" + (x - 5) + " 24 L" + (x + 5) + " 24 L" + (x + 5) + " 40"} />
+        <g key={i} className="sc-person" style={{ "--o": i }}>
+          <circle cx={x} cy="16" r="5" />
+          <path d={"M" + (x - 8) + " 40 Q" + (x - 8) + " 25 " + x + " 25 Q" + (x + 8) + " 25 " + (x + 8) + " 40 Z"} />
+          <text className="sc-note" x={x} y="56">{groups[i]}</text>
         </g>
       );
     }
-    drawing = <>{people}</>;
+    drawing = (
+      <>
+        <path className="sc-line faint dashed" d="M2 8 L156 8" />
+        {people}
+      </>
+    );
   }
+
   if (kind === "same") {
-    // Three test boxes, each marked with the same p.
-    const tests = [];
-    for (let i = 0; i < 3; i++) {
-      tests.push(
+    // Four dials, all pointing at the same p, and swinging together.
+    const dials = [];
+    for (let i = 0; i < 4; i++) {
+      const x = 22 + i * 38;
+      dials.push(
         <g key={i}>
-          <rect className="ink" x={6 + i * 22} y="14" width="16" height="18" />
-          <text x={14 + i * 22} y="27">p</text>
+          <path className="sc-line faint" d={"M" + (x - 14) + " 44 A14 14 0 0 1 " + (x + 14) + " 44"} />
+          <path className="sc-line ink" d={"M" + (x - 14) + " 44 A14 14 0 0 1 " + (x + 9.9) + " 34.1"} />
+          <g className="sc-needle" style={{ transformOrigin: x + "px 44px" }}>
+            <path className="sc-line red" d={"M" + x + " 44 L" + (x + 9) + " 35"} />
+          </g>
+          <circle className="sc-dot" cx={x} cy="44" r="2" />
+          <text className="sc-note" x={x} y="60">p</text>
         </g>
       );
     }
-    drawing = <>{tests}</>;
+    drawing = <>{dials}</>;
   }
 
   return (
-    <svg className="hiw-icon" viewBox="0 0 72 48" aria-hidden="true">
+    <svg className="hiw-scene" viewBox="0 0 160 64" aria-hidden="true">
       {drawing}
     </svg>
   );
