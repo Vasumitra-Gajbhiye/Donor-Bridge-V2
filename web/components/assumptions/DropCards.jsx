@@ -1,6 +1,6 @@
 "use client";
 
-// AssumptionCards.jsx: the Assumptions screen of the How it works page.
+// DropCards.jsx: the "What if we drop one?" section of the Assumptions page.
 //
 // One card per thing we kept simple. Tap a card (or point at it) to flip it over.
 // The back shows what changes when we drop that assumption, and a small tag says
@@ -50,6 +50,10 @@ if (RESULTS.backup.crossover !== null) {
   backupBig = pText(RESULTS.backup.crossover);
 }
 
+// The pool size and the 5% bar come from data/results.json, so they match the Sweep page.
+const poolFamilies = RESULTS.sweep.families;
+const barPercent = Number(RESULTS.sweep.threshold);
+
 const CARDS = [
   {
     key: "length",
@@ -67,7 +71,7 @@ const CARDS = [
   },
   {
     key: "size",
-    front: "One pool of 100 families",
+    front: "One pool of " + poolFamilies + " families",
     big: "0.76 → 0.88",
     back: "cut-off p, from one hospital (10) to a national pool (200)",
     source: "research"
@@ -88,7 +92,7 @@ const CARDS = [
   },
   {
     key: "bar",
-    front: "Rings must add 5%",
+    front: "Rings must add " + barPercent + "%",
     big: pText(cutOffForBar(3)) + " – " + pText(cutOffForBar(10)),
     back: "cut-off p with a 3% or a 10% bar",
     source: "formula"
@@ -97,7 +101,7 @@ const CARDS = [
     key: "fair",
     front: "Every patient counts the same",
     big: oNeverMatched + " of " + oPatients,
-    back: "O patients (per 100 families) that no plan can help",
+    back: "O patients (per " + poolFamilies + " families) that no plan can help",
     source: "code"
   },
   {
@@ -109,7 +113,7 @@ const CARDS = [
   }
 ];
 
-export default function AssumptionCards() {
+export default function DropCards() {
   // Which cards are turned over, e.g. { length: true }.
   const [flipped, setFlipped] = useState({});
 
@@ -137,8 +141,8 @@ export default function AssumptionCards() {
   return (
     <div className="hiw-cards-wrap">
       <div className="hiw-cards">
-        {CARDS.map((card, index) => {
-          let className = "hiw-card fx";
+        {CARDS.map((card) => {
+          let className = "hiw-card";
           if (flipped[card.key]) {
             className = className + " flipped";
           }
@@ -146,7 +150,6 @@ export default function AssumptionCards() {
             <button
               key={card.key}
               className={className}
-              style={{ "--i": index + 3 }}
               aria-pressed={flipped[card.key] === true}
               onClick={() => flipOne(card.key)}
             >
@@ -165,7 +168,7 @@ export default function AssumptionCards() {
           );
         })}
       </div>
-      <div className="hiw-cards-foot fx" style={{ "--i": 12 }}>
+      <div className="hiw-cards-foot">
         <button className="text-btn" onClick={flipAll}>Flip all</button>
         <span className="micro">Tags say where each number comes from</span>
       </div>
@@ -174,7 +177,7 @@ export default function AssumptionCards() {
 }
 
 // A small moving picture for the front of each card (160 wide, 64 tall).
-// Each one loops gently while the screen is in view (the movement is in globals.css).
+// Each one loops gently (the movement is in globals.css, under .as-drop).
 function AssumptionScene({ kind }) {
   let drawing = null;
 
@@ -237,7 +240,7 @@ function AssumptionScene({ kind }) {
       <>
         <circle className="sc-line faint dashed" cx="52" cy="32" r="31" />
         {dots}
-        <text className="sc-big" x="100" y="40">100</text>
+        <text className="sc-big" x="100" y="40">{poolFamilies}</text>
       </>
     );
   }
