@@ -175,6 +175,26 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .ps-question { font: 300 clamp(26px, 2.6vw, 40px)/1.2 var(--display); letter-spacing: -0.02em; margin: 0; max-width: 22ch; padding-left: 18px; border-left: 2px solid var(--red); }
 .ps-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .ps-visual { overflow: visible; }
+/* The "fix" panel holds two drawings (swap, then ring), so each one gets about half the usual height. */
+.ps-two-drawings { display: grid; gap: 18px; }
+.ps-drawing { display: grid; gap: 10px; }
+.ps-drawing + .ps-drawing { padding-top: 18px; border-top: 1px solid var(--line); }
+.ps-two-drawings .story-svg { max-height: 30vh; }
+/* The "blood groups" panel: a donor x patient grid, then two bars (O patients against O donors). */
+.bg-svg { width: 100%; max-height: 38vh; display: block; }
+.bg-svg .label { font: 500 13px var(--display); letter-spacing: 0.2em; fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; }
+.bg-svg .bg-group { font: 200 26px var(--display); fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; transition: fill 0.4s; }
+.bg-svg .bg-group.on { fill: var(--ink); }
+.bg-svg .bg-cell { opacity: 0.32; transition: opacity 0.5s var(--out); }
+.bg-svg .bg-cell.on { opacity: 1; }
+.bg-svg .bg-fits { fill: var(--ink); }
+.bg-svg .bg-empty { fill: rgba(255, 255, 255, 0.035); stroke: var(--ink-4); stroke-width: 1.5; }
+.bg-svg .bg-no { stroke: var(--red); stroke-width: 2.5; }
+.bg-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: baseline; }
+.bg-bar-row b { font: 300 22px/1 var(--display); letter-spacing: -0.02em; }
+.bg-bar { grid-column: 1 / -1; height: 4px; background: var(--ink-4); position: relative; overflow: hidden; }
+.bg-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width 0.9s var(--spring); }
+.bg-bar.red i { background: var(--red); }
 /* A big number with a small line under it (the India numbers). */
 .ps-stat { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
 .ps-stat:first-child { border-top: 0; padding-top: 0; }

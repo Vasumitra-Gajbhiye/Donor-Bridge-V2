@@ -5,13 +5,15 @@
 // It goes from the real-world situation to the one question the project answers:
 //   1. The situation: many patients have a willing family donor whose kidney does not fit.
 //   2. The fix: families swap donors, in pairs or in rings of three.
-//   3. The catch: one failed final test cancels the whole ring (try it with the p switch).
-//   4. The choice: each family can only be in one swap or ring, so a program must pick.
-//   5. Why it is a live question in India right now (the law and the courts).
-//   6. Our problem statement, and what we decided to keep simple.
+//   3. Blood groups: who can give to whom, and why the pool ends up full of O patients.
+//   4. The catch: one failed final test cancels the whole ring (try it with the p switch).
+//   5. The choice: each family can only be in one swap or ring, so a program must pick.
+//   6. Why it is a live question in India right now (the law and the courts).
+//   7. Our problem statement, and what we decided to keep simple.
 //
 // The India numbers come from research_notes/Making DonorBridge impressive/india_policy_context.md.
-// The pool size and the 5% bar come from data/results.json, so they match the Sweep page.
+// The pool size, the 5% bar and the O patient / O donor counts come from data/results.json,
+// so they match the rest of the site.
 //
 // Each section fills about one screen, and fades up gently the first time it scrolls into view.
 
@@ -21,7 +23,8 @@ import RESULTS from "@/lib/results";
 import View from "@/components/View";
 import SegmentedSwitch from "@/components/SegmentedSwitch";
 import SpringNumber from "@/components/SpringNumber";
-import { SwapDrawing } from "@/components/home/StoryDrawings";
+import { SwapDrawing, RingDrawing } from "@/components/home/StoryDrawings";
+import BloodGroupPanel from "@/components/problem/BloodGroupPanel";
 import { useBlocksSeen } from "@/components/hooks";
 
 // The values of p you can pick in the "catch" section (the same ones the sweep uses).
@@ -133,12 +136,43 @@ function ProblemStatement({ sectionRef }) {
             to 1. This is a 3-way ring. So far, 92% of India&apos;s swaps have been 2-way.
           </p>
         </div>
-        <div className="panel glass ps-visual fx" style={{ "--i": 1 }}>
-          <SwapDrawing />
+        {/* Two drawings, one under the other, in the same order as the text: the swap, then the ring. */}
+        <div className="panel glass ps-visual ps-two-drawings fx" style={{ "--i": 1 }}>
+          <div className="ps-drawing">
+            <span className="micro">2-way swap · 2 people get a kidney</span>
+            <SwapDrawing />
+          </div>
+          <div className="ps-drawing">
+            <span className="micro">3-way ring · 3 people get a kidney</span>
+            <RingDrawing topLabel="FAMILY 1" rightLabel="FAMILY 2" leftLabel="FAMILY 3" />
+          </div>
         </div>
       </section>
 
-      {/* 3. The catch */}
+      {/* 3. Blood groups */}
+      <section className={blockClass("ps-blood")} id="ps-blood">
+        <div className="ps-text fx">
+          <span className="micro">Why it is hard</span>
+          <h3 className="ps-heading">Blood groups decide who can give to whom.</h3>
+          <p className="ps-line">
+            There are four blood groups: O, A, B and AB. An O donor can give to anyone, and an AB patient can take
+            from anyone. But it does not work the other way: an O patient can only take a kidney from an O donor.
+          </p>
+          <p className="ps-line">
+            This is the trap. A family with an O donor almost always fits its own patient, so it never needs a
+            swap. That leaves the swap group full of O patients and short of O donors. In our groups of{" "}
+            {Math.round(RESULTS.left_out.families)} families, about {Math.round(RESULTS.left_out.o_patients)}{" "}
+            patients are O, but only about {Math.round(RESULTS.left_out.o_donors)} donors are.
+          </p>
+          <p className="ps-line">
+            A 2-way swap also needs a mirror-image family: an A patient with a B donor needs a B patient with an A
+            donor. A 3-way ring can link three families that no swap can, but nothing can make more O donors appear.
+          </p>
+        </div>
+        <BloodGroupPanel />
+      </section>
+
+      {/* 4. The catch */}
       <section className={blockClass("ps-catch")} id="ps-catch">
         <div className="ps-text fx">
           <span className="micro">The catch</span>
@@ -155,7 +189,7 @@ function ProblemStatement({ sectionRef }) {
         <CatchPanel />
       </section>
 
-      {/* 4. The choice */}
+      {/* 5. The choice */}
       <section className={blockClass("ps-choice")} id="ps-choice">
         <div className="ps-text fx">
           <span className="micro">The choice</span>
@@ -188,7 +222,7 @@ function ProblemStatement({ sectionRef }) {
         </div>
       </section>
 
-      {/* 5. Why now */}
+      {/* 6. Why now */}
       <section className={blockClass("ps-why-now")} id="ps-why-now">
         <div className="ps-text fx">
           <span className="micro">Why it matters now</span>
@@ -209,7 +243,7 @@ function ProblemStatement({ sectionRef }) {
         </div>
       </section>
 
-      {/* 6. Our problem statement */}
+      {/* 7. Our problem statement */}
       <section className={blockClass("ps-question")} id="ps-question">
         <div className="ps-text fx">
           <span className="micro">Our problem statement</span>

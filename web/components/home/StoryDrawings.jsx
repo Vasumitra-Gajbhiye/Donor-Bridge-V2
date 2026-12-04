@@ -3,6 +3,7 @@
 // StoryDrawings.jsx: the two drawings on the home page.
 //   SwapDrawing  step 1: two families swap donors (blood groups make it easy to check by eye)
 //   RingDrawing  step 2: the ring 2 -> 5 -> 3 -> 2 from the six-family example
+//                (the problem statement page passes its own labels to draw the ring 1 -> 2 -> 3 -> 1)
 //
 // Each family is two squares: the patient on top, their donor below, with a red cross
 // between them (a family's own donor can't give to its own patient).
@@ -97,14 +98,16 @@ export function SwapDrawing() {
   );
 }
 
-export function RingDrawing() {
+// The ring goes top family -> right family -> left family -> back to the top family.
+// The labels default to the home page's six-family example; another page can pass its own.
+export function RingDrawing({ topLabel = "FAMILY 2", rightLabel = "FAMILY 5", leftLabel = "FAMILY 3" }) {
   const size = 80;
   const gap = 30;
   return (
     <svg className="story-svg" id="svg-ring" viewBox="0 0 640 420" role="img" aria-label="Three families in a ring">
-      <StoryFamily centreX={320} top={40} size={size} label="FAMILY 2" patientText="PATIENT" donorText="DONOR" gap={gap} />
-      <StoryFamily centreX={540} top={228} size={size} label="FAMILY 5" patientText="PATIENT" donorText="DONOR" gap={gap} />
-      <StoryFamily centreX={100} top={228} size={size} label="FAMILY 3" patientText="PATIENT" donorText="DONOR" gap={gap} />
+      <StoryFamily centreX={320} top={40} size={size} label={topLabel} patientText="PATIENT" donorText="DONOR" gap={gap} />
+      <StoryFamily centreX={540} top={228} size={size} label={rightLabel} patientText="PATIENT" donorText="DONOR" gap={gap} />
+      <StoryFamily centreX={100} top={228} size={size} label={leftLabel} patientText="PATIENT" donorText="DONOR" gap={gap} />
       {/* each donor (lower square) gives to the next family's patient (upper square) */}
       <StoryArrow from={[360, 190]} to={[500, 262]} bend={-18} />
       <StoryArrow from={[500, 378]} to={[140, 274]} bend={-30} />
