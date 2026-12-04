@@ -178,6 +178,40 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .ps-event:first-child { border-top: 0; padding-top: 0; }
 .ps-list { margin: 0; padding-left: 18px; display: grid; gap: 10px; font: 300 15px/1.5 var(--display); color: var(--ink-2); }
 .ps-sources { font: 400 11px/1.5 var(--display); letter-spacing: 0.02em; color: var(--ink-4); margin: 0; padding: 18px 0 8px; border-top: 1px solid var(--line); max-width: 110ch; }
+
+/* ---------- assumptions page ---------- */
+.as-section { display: grid; gap: 18px; padding: clamp(28px, 5vh, 56px) 0; border-top: 1px solid var(--line); }
+.view-head + .as-section { border-top: 0; padding-top: 8px; }
+.as-section-head { display: grid; gap: 12px; }
+.as-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.as-card { padding: 18px; display: grid; gap: 10px; align-content: start; }
+.as-token { font: 200 clamp(30px, 2.6vw, 42px)/1 var(--display); letter-spacing: -0.03em; }
+.as-visuals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.as-visuals.as-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-svg.as-svg { max-height: 240px; }
+.as-svg .as-letter { font-size: 28px; }
+.as-svg .as-number { font: 300 20px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
+.as-svg .node.as-shared { stroke: var(--red); fill: var(--red-soft); }
+.as-svg .as-or { fill: var(--ink); }
+.as-svg line.arrow { stroke-width: 1.6; }
+.as-svg .as-swap-bar { fill: var(--ink); opacity: 0.85; }
+.as-svg .as-ring-bar { fill: var(--red); }
+.as-svg .as-bar-line { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.as-svg .as-bar-value { font: 300 13px var(--display); fill: var(--ink-2); text-anchor: middle; paint-order: stroke; stroke: #111113; stroke-width: 5px; }
+.as-bar-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 64px; gap: 12px; align-items: center; }
+.as-bar-name { font: 300 20px/1 var(--display); }
+.as-bar-row b { font: 300 18px/1 var(--display); text-align: right; }
+.as-bar-track { height: 10px; background: rgba(255, 255, 255, 0.04); }
+.as-bar-fill { height: 100%; background: var(--ink); transition: width 0.8s var(--spring); }
+.as-formula p.mono { margin: 0; font-size: 15px; color: var(--ink); }
+.as-stack { display: flex; height: 44px; border: 1px solid var(--line-2); }
+.as-stack-part { display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); border-left: 1px solid var(--line-2); }
+.as-stack-part:first-child { border-left: 0; }
+.as-stack-part b { font: 300 16px/1 var(--display); }
+.as-stack-part.as-level-1 { background: rgba(255, 59, 47, 0.22); }
+.as-stack-part.as-level-2 { background: rgba(255, 59, 47, 0.55); }
+.as-stack-key { display: flex; }
+.as-stack-key .micro { font-size: 10px; letter-spacing: 0.12em; white-space: nowrap; }
 .story-svg { width: 100%; height: auto; max-height: 56vh; overflow: visible; }
 .story-svg .node { fill: rgba(255, 255, 255, 0.035); stroke: var(--ink-2); stroke-width: 1.5; }
 .story-svg .node.patient { stroke: var(--ink); }
@@ -494,6 +528,8 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .stage-grid > .panel:last-child { grid-column: 1 / -1; }
   .proof-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); }
   .proof-grid > :first-child { grid-column: 1 / -1; }
+  .as-visuals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .as-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 820px) {
   body { overflow: auto; }
@@ -519,6 +555,8 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .step.flip .step-visual { order: 0; }
   .step-visual { min-height: 0; }
   .ps-block { grid-template-columns: minmax(0, 1fr); }
+  .as-visuals, .as-visuals.as-two { grid-template-columns: minmax(0, 1fr); }
+  .as-grid { grid-template-columns: minmax(0, 1fr); }
   .ps-event { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .risk-row { grid-template-columns: minmax(0, 1fr) auto; }
   .risk-bar { grid-column: 1 / -1; grid-row: 2; }
