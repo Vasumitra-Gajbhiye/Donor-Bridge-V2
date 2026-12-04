@@ -23,7 +23,8 @@ const PAGES = [
   { path: "/lab", label: "Lab" },
   { path: "/sweep", label: "Sweep" },
   { path: "/realistic", label: "Realistic" },
-  { path: "/assumptions", label: "Assumptions" }
+  { path: "/assumptions", label: "Assumptions" },
+  { path: "/decomposition", label: "Decomposition" }
 ];
 
 const ReadyContext = createContext(false);
