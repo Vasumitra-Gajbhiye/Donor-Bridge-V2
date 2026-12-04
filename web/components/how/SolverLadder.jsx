@@ -6,6 +6,7 @@
 // and how long it takes on a pool of 100 families (from timing.py, via data/results.json).
 
 import RESULTS from "@/lib/results";
+import { Comet } from "@/components/how/Sketch";
 
 const timing = RESULTS.timing;
 const biggestRow = timing.rows[timing.rows.length - 1];
@@ -100,48 +101,92 @@ function CrossIcon() {
   );
 }
 
-// A small drawing for each solver.
+// A small moving drawing for each solver (72 wide, 48 tall).
 function SolverGlyph({ kind }) {
   let drawing = null;
 
   if (kind === "brute") {
-    // Lots and lots of little boxes: every possible set.
+    // A wall of tiny squares, each one a set of rings. They flicker on and off: trying them all.
     const boxes = [];
-    for (let row = 0; row < 4; row++) {
-      for (let column = 0; column < 8; column++) {
-        boxes.push(<rect key={row + "-" + column} className="faint-fill" x={4 + column * 8} y={6 + row * 9} width="5" height="5" />);
+    for (let row = 0; row < 5; row++) {
+      for (let column = 0; column < 10; column++) {
+        // A jumbled order, so the flicker looks random but is the same every time.
+        const order = (row * 7 + column * 13) % 17;
+        boxes.push(
+          <rect
+            key={row + "-" + column}
+            className="sl-try"
+            x={2 + column * 7}
+            y={6 + row * 7}
+            width="4"
+            height="4"
+            style={{ "--o": order }}
+          />
+        );
       }
     }
     drawing = <>{boxes}</>;
   }
+
   if (kind === "greedy") {
-    // Bars sorted biggest first; the first one is grabbed.
+    // Rings sorted by size. Greedy grabs the biggest (red) without looking further.
     drawing = (
       <>
-        <rect className="red" x="6" y="8" width="10" height="34" />
-        <rect className="ink" x="22" y="16" width="10" height="26" />
-        <rect className="ink" x="38" y="24" width="10" height="18" />
-        <rect className="ink" x="54" y="32" width="10" height="10" />
+        <rect className="sl-bar on" x="6" y="12" width="11" height="32" />
+        <rect className="sl-bar" x="22" y="20" width="11" height="24" />
+        <rect className="sl-bar" x="38" y="26" width="11" height="18" />
+        <rect className="sl-bar" x="54" y="32" width="11" height="12" />
+        <path className="sl-grab" d="M11.5 2 L11.5 8 M8 5 L11.5 8.5 L15 5" />
       </>
     );
   }
+
   if (kind === "exact") {
-    // A small take-or-skip tree.
+    // A take-or-skip tree, and a pulse walking down the best path.
+    const best = "M36 6 L54 22 L46 42";
     drawing = (
       <>
-        <path className="ink" d="M36 6 L18 22 M36 6 L54 22 M18 22 L10 40 M18 22 L26 40 M54 22 L46 40 M54 22 L62 40" />
-        <path className="red" d="M36 6 L54 22 L46 40" />
+        <path className="sc-line faint" d="M36 6 L18 22 M18 22 L10 42 M18 22 L26 42 M54 22 L62 42" />
+        <path className="sc-line red" d={best} />
+        <Comet d={best} order={0} className="slow bright" />
+        <circle className="sl-node" cx="36" cy="6" r="2.5" />
+        <circle className="sl-node" cx="18" cy="22" r="2.5" />
+        <circle className="sl-node red" cx="54" cy="22" r="2.5" />
+        <rect className="sl-leaf" x="7" y="39" width="6" height="6" />
+        <rect className="sl-leaf" x="23" y="39" width="6" height="6" />
+        <rect className="sl-leaf red" x="43" y="39" width="6" height="6" />
+        <rect className="sl-leaf" x="59" y="39" width="6" height="6" />
       </>
     );
   }
+
   if (kind === "ilp") {
-    // A box: rings go in, a plan comes out.
+    // The ILP picture: every allowed plan is a dot inside a shape (the "feasible region").
+    // A dashed line slides across (left to right is "more transplants"),
+    // and the last dot it touches (red) is the best plan.
+    const corners = "M6 42 L8 18 L30 6 L58 12 L66 40 Z";
+    const dots = [];
+    for (let row = 0; row < 5; row++) {
+      for (let column = 0; column < 8; column++) {
+        const x = 10 + column * 8;
+        const y = 10 + row * 8;
+        dots.push(<circle key={row + "-" + column} className="sl-lattice" cx={x} cy={y} r="1" />);
+      }
+    }
     drawing = (
       <>
-        <path className="faint" d="M2 16 L20 16 M2 24 L20 24 M2 32 L20 32" />
-        <rect className="ink" x="22" y="10" width="28" height="28" />
-        <path className="red" d="M52 24 L70 24" />
-        <path className="red" d="M64 19 L70 24 L64 29" />
+        <defs>
+          <clipPath id="hiw-ilp-region">
+            <path d={corners} />
+          </clipPath>
+        </defs>
+        <path className="sl-region" d={corners} />
+        <g clipPath="url(#hiw-ilp-region)">{dots}</g>
+        <g className="sl-sweep">
+          <path className="sc-line red dashed" d="M52 -2 L67 48" />
+        </g>
+        <circle className="sl-best-ring" cx="58" cy="18" r="3" />
+        <circle className="sl-best" cx="58" cy="18" r="2.2" />
       </>
     );
   }

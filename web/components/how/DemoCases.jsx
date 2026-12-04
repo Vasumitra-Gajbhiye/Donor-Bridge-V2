@@ -15,6 +15,7 @@ import Link from "next/link";
 import Kidney from "@/lib/kidney";
 import RESULTS from "@/lib/results";
 import { reduceMotion } from "@/lib/motion";
+import { circlePositions, bentLine, KidneyArrow, FamilyPair } from "@/components/how/Sketch";
 
 // Normal 1: the worked example.
 const examplePool = Kidney.examplePool();
@@ -36,16 +37,6 @@ const tinyRings = Kidney.findRings(Kidney.makePool(4, 0), 3);
 // The edge case, from the night-before demo.
 const story = RESULTS.night_before.story;
 
-// Family ids 1..count placed evenly on a circle, starting at the top.
-function circlePositions(count, centreX, centreY, radius) {
-  const positions = {};
-  for (let id = 1; id <= count; id++) {
-    const angle = ((id - 1) / count) * Math.PI * 2 - Math.PI / 2;
-    positions[id] = { x: centreX + Math.cos(angle) * radius, y: centreY + Math.sin(angle) * radius };
-  }
-  return positions;
-}
-
 // The arrows of a ring: (2, 5, 3) gives 2 → 5, 5 → 3 and 3 → 2.
 function ringArrows(ring) {
   const arrows = [];
@@ -65,76 +56,100 @@ function transplants(plan) {
   return total;
 }
 
-// One arrow from family `from` to family `to`, stopping short of the squares.
-// A 2-way swap has two arrows on the same line, so each is nudged a little to its own side.
-function Arrow({ from, to, positions, className, nudge, extraStyle }) {
-  const start = positions[from];
-  const end = positions[to];
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  const ux = dx / length;
-  const uy = dy / length;
-  // Sideways direction (at right angles to the arrow).
-  const sx = -uy * nudge;
-  const sy = ux * nudge;
-  const gap = 12;
-  const x1 = start.x + ux * gap + sx;
-  const y1 = start.y + uy * gap + sy;
-  const x2 = end.x - ux * (gap + 2) + sx;
-  const y2 = end.y - uy * (gap + 2) + sy;
-  // The arrow head: two short lines back from the tip.
-  const headX1 = x2 - ux * 7 + uy * 4;
-  const headY1 = y2 - uy * 7 - ux * 4;
-  const headX2 = x2 - ux * 7 - uy * 4;
-  const headY2 = y2 - uy * 7 + ux * 4;
-  const d = "M" + x1 + " " + y1 + " L" + x2 + " " + y2 + " M" + headX1 + " " + headY1 + " L" + x2 + " " + y2 + " L" + headX2 + " " + headY2;
-  return <path className={className} d={d} style={extraStyle} />;
+// Every family id that is in one of the rings of a plan.
+function familiesIn(plan) {
+  const ids = [];
+  for (const ring of plan) {
+    for (const id of ring) {
+      ids.push(id);
+    }
+  }
+  return ids;
 }
 
-// All the arrows of a plan. Swaps are white, 3-way rings red.
-function PlanArrows({ plan, positions, className }) {
+// Where everything sits in each little picture (it is 240 wide and 200 tall).
+const CENTRE = { x: 120, y: 100 };
+const RADIUS = 70;
+
+// Every possible arrow in the pool, drawn as a faint straight line: the choices the solver had.
+function Web({ arrows, positions }) {
+  const lines = [];
+  for (const arrow of arrows) {
+    const start = positions[arrow[0]];
+    const end = positions[arrow[1]];
+    lines.push(
+      <line key={arrow[0] + "-" + arrow[1]} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+    );
+  }
+  return <g className="d-web">{lines}</g>;
+}
+
+// All the arrows of a plan, bent towards the middle. Swaps are white, 3-way rings red.
+// While `travel` is true, kidneys ride along them.
+function PlanArrows({ plan, positions, className, travel }) {
   const paths = [];
+  let ringNumber = 0;
   for (const ring of plan) {
     let colour = "red";
-    let nudge = 0;
+    let bend = 14;
+    let centre = CENTRE;
     if (ring.length === 2) {
+      // A swap has two arrows between the same two families: bend each to its own side.
       colour = "ink";
-      nudge = 4;
+      bend = 9;
+      centre = null;
     }
+    let arrowNumber = 0;
     for (const arrow of ringArrows(ring)) {
       paths.push(
-        <Arrow
+        <KidneyArrow
           key={ring.join("-") + ":" + arrow.join("-")}
-          from={arrow[0]}
-          to={arrow[1]}
-          positions={positions}
-          className={"d-arrow " + colour}
-          nudge={nudge}
+          from={positions[arrow[0]]}
+          to={positions[arrow[1]]}
+          bend={bend}
+          gap={14}
+          centre={centre}
+          className={colour}
+          travel={travel}
+          seconds={2.4}
+          delay={ringNumber * 0.35 + arrowNumber * 0.8}
         />
       );
+      arrowNumber = arrowNumber + 1;
     }
+    ringNumber = ringNumber + 1;
   }
   return <g className={className}>{paths}</g>;
 }
 
-// The family squares, with their numbers when there is room.
-function Families({ count, positions, showNumbers, faded }) {
-  const squares = [];
+// The families round the circle. Families in `litIds` are lit (they get a kidney),
+// families in `fadedIds` are dimmed. Numbers sit just outside the circle when there is room.
+function Families({ count, positions, showNumbers, litIds, fadedIds }) {
+  const pairs = [];
   for (let id = 1; id <= count; id++) {
     const spot = positions[id];
-    let className = "d-family";
-    if (faded && faded.includes(id)) {
-      className = className + " faded";
+    // The number goes a little further out from the centre than the family.
+    const outX = spot.x + ((spot.x - CENTRE.x) / RADIUS) * 18;
+    const outY = spot.y + ((spot.y - CENTRE.y) / RADIUS) * 18;
+    let size = 8;
+    if (count > 10) {
+      size = 6;
     }
-    squares.push(
-      <g key={id} className={className}>
-        <rect x={spot.x - 9} y={spot.y - 9} width="18" height="18" />
-        {showNumbers ? <text x={spot.x} y={spot.y + 0.5}>{id}</text> : null}
-      </g>
+    pairs.push(
+      <FamilyPair
+        key={id}
+        x={spot.x}
+        y={spot.y}
+        size={size}
+        lit={litIds.includes(id)}
+        faded={fadedIds.includes(id)}
+        label={showNumbers ? String(id) : null}
+        labelX={outX}
+        labelY={outY}
+      />
     );
   }
-  return <>{squares}</>;
+  return <>{pairs}</>;
 }
 
 // Switches between 0, 1, 2, ... count - 1 every `milliseconds` while `running` is true.
@@ -159,6 +174,7 @@ export default function DemoCases({ active }) {
         label="Normal 1"
         title="The 6-family example"
         familyCount={6}
+        poolArrows={examplePool.arrows}
         greedyPlan={exampleGreedy}
         exactPlan={exampleExact}
         showNumbers={true}
@@ -171,6 +187,7 @@ export default function DemoCases({ active }) {
         label="Normal 2"
         title={"A random pool · " + RANDOM_FAMILIES + " families"}
         familyCount={RANDOM_FAMILIES}
+        poolArrows={randomPool.arrows}
         greedyPlan={randomGreedy}
         exactPlan={randomExact}
         showNumbers={false}
@@ -185,14 +202,20 @@ export default function DemoCases({ active }) {
 }
 
 // Normal cases: the picture switches between Greedy's plan and Exact's plan.
-function GreedyVsExact({ label, title, familyCount, greedyPlan, exactPlan, showNumbers, active, link, linkText, order }) {
-  const phase = usePhase(2, 2400, active);
-  const positions = circlePositions(familyCount, 120, 96, 72);
+// The faint web behind is every arrow in the pool; the lit families are the ones that get a kidney.
+function GreedyVsExact({ label, title, familyCount, poolArrows, greedyPlan, exactPlan, showNumbers, active, link, linkText, order }) {
+  const phase = usePhase(2, 3200, active);
+  const positions = circlePositions(familyCount, CENTRE.x, CENTRE.y, RADIUS);
 
   // Phase 0 shows Greedy, phase 1 shows Exact. With reduced motion, show Exact.
   let showing = "greedy";
   if (phase === 1 || reduceMotion()) {
     showing = "exact";
+  }
+
+  let shownPlan = greedyPlan;
+  if (showing === "exact") {
+    shownPlan = exactPlan;
   }
 
   return (
@@ -202,10 +225,28 @@ function GreedyVsExact({ label, title, familyCount, greedyPlan, exactPlan, showN
         <span className="micro">p = 1.0</span>
       </div>
       <b className="hiw-demo-title">{title}</b>
-      <svg className="hiw-demo-svg" viewBox="0 0 240 192" aria-hidden="true">
-        <PlanArrows plan={greedyPlan} positions={positions} className={showing === "greedy" ? "d-plan on" : "d-plan"} />
-        <PlanArrows plan={exactPlan} positions={positions} className={showing === "exact" ? "d-plan on" : "d-plan"} />
-        <Families count={familyCount} positions={positions} showNumbers={showNumbers} />
+      <svg className="hiw-demo-svg" viewBox="0 0 240 200" aria-hidden="true">
+        <circle className="d-orbit" cx={CENTRE.x} cy={CENTRE.y} r={RADIUS} />
+        <Web arrows={poolArrows} positions={positions} />
+        <PlanArrows
+          plan={greedyPlan}
+          positions={positions}
+          className={showing === "greedy" ? "d-plan on" : "d-plan"}
+          travel={active && showing === "greedy"}
+        />
+        <PlanArrows
+          plan={exactPlan}
+          positions={positions}
+          className={showing === "exact" ? "d-plan on" : "d-plan"}
+          travel={active && showing === "exact"}
+        />
+        <Families
+          count={familyCount}
+          positions={positions}
+          showNumbers={showNumbers}
+          litIds={familiesIn(shownPlan)}
+          fadedIds={[]}
+        />
       </svg>
       <div className="hiw-score">
         <span className={showing === "greedy" ? "on" : ""}>
@@ -222,14 +263,36 @@ function GreedyVsExact({ label, title, familyCount, greedyPlan, exactPlan, showN
   );
 }
 
+// Short lines bursting out from the middle of the failed arrow: the test that broke.
+function Sparks({ line, on }) {
+  // The middle of a bent line is halfway between its ends, pulled half way to the bend point.
+  const middleX = (line.start.x + line.end.x) / 4 + line.control.x / 2;
+  const middleY = (line.start.y + line.end.y) / 4 + line.control.y / 2;
+  const sparks = [];
+  for (let index = 0; index < 8; index++) {
+    const angle = (index / 8) * Math.PI * 2 + 0.3;
+    const x1 = middleX + Math.cos(angle) * 5;
+    const y1 = middleY + Math.sin(angle) * 5;
+    const x2 = middleX + Math.cos(angle) * 12;
+    const y2 = middleY + Math.sin(angle) * 12;
+    sparks.push(<line key={index} x1={x1} y1={y1} x2={x2} y2={y2} style={{ "--o": index }} />);
+  }
+  return (
+    <g className={on ? "d-sparks on" : "d-sparks"}>
+      <circle cx={middleX} cy={middleY} r="3" />
+      {sparks}
+    </g>
+  );
+}
+
 // The edge case: the night before surgery.
 //   phase 0  the plan, as made
-//   phase 1  one final test fails (the red crack)
-//   phase 2  its whole ring is cancelled
-//   phase 3  the freed families are matched again
+//   phase 1  one final test fails (the arrow breaks with a spark)
+//   phase 2  its whole ring is cancelled, and its families go dark
+//   phase 3  the freed families are matched again (the new swap draws itself in)
 function NightBefore({ active }) {
-  const phase = usePhase(4, 1900, active);
-  const positions = circlePositions(6, 120, 96, 72);
+  const phase = usePhase(4, 2200, active);
+  const positions = circlePositions(6, CENTRE.x, CENTRE.y, RADIUS);
 
   // With reduced motion, show the end of the story.
   let shownPhase = phase;
@@ -259,6 +322,20 @@ function NightBefore({ active }) {
     cancelledClass = "d-plan cancelled";
   }
 
+  // Which families are lit (getting a kidney) and which are dark, at each phase.
+  let litIds = familiesIn(story.plan);
+  let fadedIds = [];
+  if (shownPhase === 2) {
+    litIds = familiesIn(keptRings);
+    fadedIds = story.cancelled_ring;
+  }
+  if (shownPhase === 3) {
+    litIds = familiesIn(keptRings).concat(familiesIn(story.new_rings));
+  }
+
+  // The failed arrow, bent the same way as it is in the plan.
+  const failedLine = bentLine(positions[story.failed_arrow[0]], positions[story.failed_arrow[1]], 14, 14, CENTRE);
+
   return (
     <div className="hiw-demo glass fx" style={{ "--i": 4 }}>
       <div className="panel-label">
@@ -266,18 +343,25 @@ function NightBefore({ active }) {
         <span className="micro">p = {story.p}</span>
       </div>
       <b className="hiw-demo-title">The night before surgery</b>
-      <svg className="hiw-demo-svg" viewBox="0 0 240 192" aria-hidden="true">
-        <PlanArrows plan={keptRings} positions={positions} className="d-plan on" />
-        <PlanArrows plan={[story.cancelled_ring]} positions={positions} className={cancelledClass} />
-        <PlanArrows plan={story.new_rings} positions={positions} className={shownPhase === 3 ? "d-plan on new" : "d-plan"} />
-        <Arrow
-          from={story.failed_arrow[0]}
-          to={story.failed_arrow[1]}
+      <svg className="hiw-demo-svg" viewBox="0 0 240 200" aria-hidden="true">
+        <circle className="d-orbit" cx={CENTRE.x} cy={CENTRE.y} r={RADIUS} />
+        <Web arrows={examplePool.arrows} positions={positions} />
+        <PlanArrows plan={keptRings} positions={positions} className="d-plan on" travel={active} />
+        <PlanArrows
+          plan={[story.cancelled_ring]}
           positions={positions}
-          className={shownPhase === 1 || shownPhase === 2 ? "d-crack on" : "d-crack"}
-          nudge={0}
+          className={cancelledClass}
+          travel={active && shownPhase === 0}
         />
-        <Families count={6} positions={positions} showNumbers={true} />
+        <PlanArrows
+          plan={story.new_rings}
+          positions={positions}
+          className={shownPhase === 3 ? "d-plan on new" : "d-plan"}
+          travel={active && shownPhase === 3}
+        />
+        <path className={shownPhase === 1 || shownPhase === 2 ? "d-crack on" : "d-crack"} d={failedLine.d} />
+        <Sparks line={failedLine} on={shownPhase === 1} />
+        <Families count={6} positions={positions} showNumbers={true} litIds={litIds} fadedIds={fadedIds} />
       </svg>
       <div className="hiw-score single">
         <span className="on">
