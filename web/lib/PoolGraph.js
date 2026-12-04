@@ -48,6 +48,8 @@ export default class PoolGraph {
       this.baseSpin = 0.11;
     }
     this.spin = this.baseSpin;
+    // When paused, the ring stops turning on its own (you can still drag it).
+    this.paused = false;
     this.tilt = new Spring(this.background ? 0.5 : 0.42, 40, 11);
     this.grow = new Spring(1, 70, 11);
     this.width = 0;
@@ -142,6 +144,10 @@ export default class PoolGraph {
     this.grow.target = 1;
   }
 
+  setPaused(paused) {
+    this.paused = paused;
+  }
+
   setPlan(plan) {
     this.plan = plan;
     this.planEdges = edgesOf(plan);
@@ -156,12 +162,50 @@ export default class PoolGraph {
     if (this.width === 0) {
       return;
     }
-    // After a drag, the spin eases back to its slow idle speed.
-    this.spin = this.spin + (this.baseSpin - this.spin) * Math.min(1, dt * 1.6);
+    // After a drag, the spin eases back to its slow idle speed (or to a stop, if paused).
+    let idleSpin = this.baseSpin;
+    if (this.paused) {
+      idleSpin = 0;
+    }
+    this.spin = this.spin + (idleSpin - this.spin) * Math.min(1, dt * 1.6);
+    // Easing never quite reaches zero by itself, so once paused and nearly still, stop fully.
+    if (this.paused && Math.abs(this.spin) < 0.002) {
+      this.spin = 0;
+    }
     this.angle = this.angle + this.spin * dt;
     this.tilt.step(dt);
     this.grow.step(dt);
     this.draw();
+  }
+
+  // The biggest ring size that still fits inside a W by H canvas.
+  // We walk round the outer dial ticks (the widest part of the drawing) at the current
+  // tilt, and see how far they reach from the middle. Then we pick the size that keeps
+  // that reach inside the canvas, with room left over for the family labels.
+  // The ring is a circle, so turning it never changes how far it reaches: only the tilt does.
+  scaleThatFits(W, H) {
+    const outerRadius = 1.27;
+    const waveHeight = 0.13;
+    const labelRoomSides = 34;
+    const labelRoomTopBottom = 30;
+    let reachSideways = 0.01;
+    let reachUpDown = 0.01;
+    for (let step = 0; step < 64; step++) {
+      const around = (step / 64) * Math.PI * 2;
+      const x = Math.cos(around) * outerRadius;
+      const z = Math.sin(around) * outerRadius;
+      // Try the point a little above and a little below, because the families sit on a wave.
+      for (const height of [-waveHeight, waveHeight]) {
+        const y = height * this.cosT - z * this.sinT;
+        const depth = height * this.sinT + z * this.cosT;
+        const perspective = 3.2 / (3.2 + depth);
+        reachSideways = Math.max(reachSideways, Math.abs(x * perspective));
+        reachUpDown = Math.max(reachUpDown, Math.abs(y * perspective));
+      }
+    }
+    const fitSideways = (W / 2 - labelRoomSides) / reachSideways;
+    const fitUpDown = (H / 2 - labelRoomTopBottom) / reachUpDown;
+    return Math.max(20, Math.min(fitSideways, fitUpDown));
   }
 
   // Turn a 3D point into a screen point (rotate around, tilt, then perspective).
@@ -204,7 +248,7 @@ export default class PoolGraph {
     if (this.background) {
       this.scale = Math.min(W, H) * 0.47;
     } else {
-      this.scale = Math.min(W * (W < 560 ? 0.33 : 0.39), H * 0.6);
+      this.scale = this.scaleThatFits(W, H);
     }
 
     ctx.clearRect(0, 0, W, H);

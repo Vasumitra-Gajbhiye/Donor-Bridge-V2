@@ -392,6 +392,8 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .stage-corner.tl { left: 4px; top: 2px; }
 .stage-corner.bl { left: 4px; bottom: 2px; }
 .stage-corner.br { right: 4px; bottom: 2px; }
+.spin-btn { position: absolute; right: 4px; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line-2); color: var(--ink-2); transition: background 0.25s, border-color 0.25s, color 0.25s; }
+.spin-btn:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--ink-3); color: var(--ink); }
 .key { display: inline-flex; align-items: center; gap: 7px; }
 .key i { width: 14px; height: 1.5px; background: var(--ink); display: inline-block; }
 .key i.red { background: var(--red); }
