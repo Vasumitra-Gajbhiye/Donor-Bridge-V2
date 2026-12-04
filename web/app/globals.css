@@ -212,6 +212,35 @@ body.ready.inside #backdrop { opacity: 0.14; }
 .as-stack-part.as-level-2 { background: rgba(255, 59, 47, 0.55); }
 .as-stack-key { display: flex; }
 .as-stack-key .micro { font-size: 10px; letter-spacing: 0.12em; white-space: nowrap; }
+
+/* ---------- footer: one thin line at the very end of every page ---------- */
+/* align-self: end keeps it at the bottom of the box when a page is shorter than the screen. */
+.site-footer { align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font: 400 11px/1.4 var(--display); letter-spacing: 0.02em; color: var(--ink-4); }
+#view-home .site-footer, #view-answer .site-footer { margin-top: 0; padding: 12px var(--gutter) calc(14px + env(safe-area-inset-bottom, 0px)); }
+/* Demo, Lab and Sweep are built to fill exactly one screen. So that the footer does not squeeze
+   them, it sits just below the bottom edge there, and you scroll down a little to reach it. */
+#view-demo .site-footer, #view-lab .site-footer, #view-sweep .site-footer { position: absolute; top: 100%; left: var(--gutter); right: var(--gutter); margin-top: 0; padding-bottom: 14px; }
+.site-footer-links { display: flex; gap: 20px; }
+.site-footer-links a { color: var(--ink-3); text-decoration: none; font: 500 11px/1 var(--display); letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.3s; }
+.site-footer-links a:hover, .site-footer-links a.on { color: var(--ink); }
+
+/* ---------- credits page ---------- */
+.credit-list { list-style: none; margin: 0; padding: 0; }
+.credit-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: clamp(14px, 2.4vh, 22px) 0; border-top: 1px solid var(--line); }
+.credit-row:first-child { border-top: 0; }
+.credit-name { font: 200 clamp(30px, 3.6vw, 54px)/1.05 var(--display); letter-spacing: -0.03em; }
+
+/* ---------- AI usage page ---------- */
+.ai-intro { margin-bottom: 22px; }
+.ai-list { display: grid; gap: 12px; }
+.ai-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 16px 40px; align-items: center; padding: 18px; }
+.ai-text { display: grid; gap: 8px; }
+.who-scale { display: grid; gap: 8px; }
+.who-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.who-step { height: 8px; background: rgba(255, 255, 255, 0.06); }
+.who-step.on { background: var(--red); }
+.who-ends { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.14em; }
+.who-label { font: 300 18px/1 var(--display); }
 .story-svg { width: 100%; height: auto; max-height: 56vh; overflow: visible; }
 .story-svg .node { fill: rgba(255, 255, 255, 0.035); stroke: var(--ink-2); stroke-width: 1.5; }
 .story-svg .node.patient { stroke: var(--ink); }
@@ -693,6 +722,9 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .as-visuals, .as-visuals.as-two { grid-template-columns: minmax(0, 1fr); }
   .as-grid { grid-template-columns: minmax(0, 1fr); }
   .ps-event { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ai-row { grid-template-columns: minmax(0, 1fr); }
+  #view-demo .site-footer, #view-lab .site-footer, #view-sweep .site-footer { position: static; }
+  .credit-row { grid-template-columns: 36px minmax(0, 1fr); }
   .dc-grid { grid-template-columns: minmax(0, 1fr); }
   .dc-overlay { padding: 0; }
   .dc-body { display: block; overflow-y: auto; }

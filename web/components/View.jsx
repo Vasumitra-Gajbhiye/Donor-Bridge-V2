@@ -4,8 +4,11 @@
 //
 // It stays empty (and hidden) until the intro has gone. Then it gets the "active" class,
 // which shows it and plays the entrance (the [data-in] and .reveal animations in globals.css).
+//
+// The box scrolls on its own, so the footer goes in here, after the page's content.
 
 import { useReady } from "@/components/Shell";
+import Footer from "@/components/Footer";
 
 export default function View({ id, label, sectionRef, onScroll, tabIndex, children }) {
   const ready = useReady();
@@ -19,6 +22,7 @@ export default function View({ id, label, sectionRef, onScroll, tabIndex, childr
       tabIndex={tabIndex}
     >
       {ready ? children : null}
+      {ready ? <Footer /> : null}
     </section>
   );
 }
