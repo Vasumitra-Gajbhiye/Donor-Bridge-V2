@@ -772,21 +772,80 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 
 /* Small line drawings */
 .hiw-icon { width: 72px; height: 48px; overflow: visible; }
-.hiw-icon.small { width: 64px; height: 43px; }
-.hiw-icon path, .hiw-icon rect, .hiw-icon circle { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.hiw-icon .ink { stroke: var(--ink); }
-.hiw-icon .red { stroke: var(--red); }
-.hiw-icon rect.red { fill: var(--red-soft); }
-.hiw-icon .faint { stroke: var(--ink-4); }
-.hiw-icon .box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.2; }
-.hiw-icon .faint-fill { fill: var(--ink-4); stroke: none; }
-.hiw-icon .dashed { stroke-dasharray: 3 4; }
-.hiw-icon text { font: italic 300 13px var(--display); fill: var(--ink); text-anchor: middle; }
+.hiw-icon.small { width: 80px; height: 54px; }
+
+/* Shared drawing pieces (components/how/Sketch.jsx): families, bent arrows, kidneys, pulses */
+.k-line { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.k-arrow.ink .k-line { stroke: var(--ink); }
+.k-arrow.ink .k-head { fill: var(--ink); }
+.k-arrow.red .k-line { stroke: var(--red); filter: drop-shadow(0 0 3px rgba(255, 59, 47, 0.55)); }
+.k-arrow.red .k-head { fill: var(--red); }
+.k-kidney { fill: var(--red); stroke: #fff; stroke-width: 0.6; filter: drop-shadow(0 0 3px rgba(255, 59, 47, 0.95)); }
+.k-family rect { stroke-width: 1.1; transition: fill 0.5s, stroke 0.5s; }
+.k-family { transition: opacity 0.5s; }
+.k-patient { fill: var(--bg); stroke: var(--ink-2); }
+.k-donor { fill: rgba(243, 243, 241, 0.1); stroke: var(--ink-3); }
+.k-no { stroke: var(--red); stroke-width: 1; opacity: 0.65; }
+.k-family.lit .k-patient { fill: var(--ink); stroke: var(--ink); }
+.k-family.lit .k-donor { stroke: var(--ink-2); }
+.k-family.faded { opacity: 0.22; }
+.k-label { font: 500 9px var(--display); letter-spacing: 0.08em; fill: var(--ink-3); text-anchor: middle; dominant-baseline: central; transition: fill 0.5s; }
+.k-family.lit .k-label { fill: var(--ink); }
+/* A pulse: a short dash (8% of its line) slides from the start to the end, again and again */
+.comet { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 8 200; stroke-dashoffset: 8; opacity: 0; filter: drop-shadow(0 0 3px var(--red)); }
+.step.in .comet { animation: comet 2.4s ease-in-out infinite; animation-delay: calc(var(--o) * 0.8s); }
+.step.in .comet.slow { animation-duration: 3.2s; animation-timing-function: linear; }
+@keyframes comet { from { stroke-dashoffset: 8; opacity: 1; } to { stroke-dashoffset: -100; opacity: 1; } }
+
+/* The moving pictures on the fronts of the assumption cards */
+.hiw-scene { height: clamp(60px, 10vh, 92px); width: auto; max-width: 100%; aspect-ratio: 160 / 64; overflow: visible; }
+.sc-line { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sc-line.ink { stroke: var(--ink); }
+.sc-line.red { stroke: var(--red); }
+.sc-line.faint { stroke: var(--ink-4); }
+.sc-line.dashed { stroke-dasharray: 3 4; }
+.sc-note { font: 500 8px var(--display); letter-spacing: 0.1em; fill: var(--ink-3); text-anchor: middle; }
+.sc-note.red { fill: var(--red); }
+.sc-big { font: 200 30px var(--display); letter-spacing: -0.04em; fill: var(--ink); }
+.sc-dot { fill: var(--ink); }
+.sc-wall { stroke: var(--red); stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255, 59, 47, 0.8)); }
+.step.in .sc-bounce { animation: sc-bounce 2.6s var(--out) infinite; }
+@keyframes sc-bounce { 0%, 100% { transform: translateX(0); } 35% { transform: translateX(-8px); } 48% { transform: translateX(-1px); } }
+.sc-pie-back { fill: none; stroke: var(--ink-4); stroke-width: 3; }
+.sc-pie { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 72 100; }
+.step.in .sc-pie { animation: sc-pie 3.4s var(--out) infinite; }
+@keyframes sc-pie { 0% { stroke-dasharray: 0 100; opacity: 1; } 40%, 86% { stroke-dasharray: 72 100; opacity: 1; } 100% { stroke-dasharray: 72 100; opacity: 0; } }
+.sc-seed { fill: var(--ink-3); }
+.step.in .sc-seed { animation: sc-ripple-seed 3.6s linear infinite; animation-delay: calc(var(--o) * 14ms); }
+@keyframes sc-ripple-seed { 0%, 14%, 100% { fill: var(--ink-3); } 5% { fill: var(--red); } 9% { fill: var(--ink); } }
+.sc-snap { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.step.in .sc-doomed { animation: sc-doom 4.2s infinite; }
+@keyframes sc-doom { 0%, 46% { opacity: 1; } 62%, 92% { opacity: 0.2; } 100% { opacity: 1; } }
+.step.in .sc-snap { animation: sc-snap 4.2s steps(1) infinite; }
+@keyframes sc-snap { 0% { stroke: var(--ink); stroke-dasharray: 100 0; } 40% { stroke: var(--red); stroke-dasharray: 42 16 42; } }
+.sc-crack path { fill: none; stroke: var(--red); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.step.in .sc-crack path { animation: sc-crack 4.2s infinite; }
+@keyframes sc-crack { 0%, 39% { opacity: 0; } 41%, 56% { opacity: 1; } 72%, 100% { opacity: 0; } }
+.sc-month { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.sc-month.on { fill: var(--red); stroke: var(--red); }
+.sc-ripple { fill: none; stroke: var(--red); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.step.in .sc-ripple { animation: sc-ripple 2.4s var(--out) infinite; }
+.step.in .sc-ripple.late { animation-delay: 1.2s; }
+@keyframes sc-ripple { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(3.2); } }
+.sc-bar { fill: var(--ink-2); transform-box: fill-box; transform-origin: bottom; }
+.sc-bar.under { fill: var(--ink-4); }
+.step.in .sc-bar { animation: sc-grow 3.6s var(--out) infinite; animation-delay: calc(var(--o) * 90ms); }
+@keyframes sc-grow { 0% { transform: scaleY(0); } 28%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+.sc-person circle, .sc-person path { fill: var(--ink-4); stroke: var(--ink-2); stroke-width: 1.1; }
+.step.in .sc-person circle, .step.in .sc-person path { animation: sc-count 3.5s infinite; animation-delay: calc(var(--o) * 160ms); }
+@keyframes sc-count { 0%, 26%, 100% { fill: var(--ink-4); stroke: var(--ink-2); } 9% { fill: var(--ink); stroke: var(--ink); } }
+.step.in .sc-needle { animation: sc-swing 3.2s var(--out) infinite; }
+@keyframes sc-swing { 0%, 12%, 100% { transform: rotate(0deg); } 38% { transform: rotate(-80deg); } 62% { transform: rotate(5deg); } 74% { transform: rotate(-2deg); } 84% { transform: rotate(0deg); } }
 
 /* 2. Assumptions: cards that flip over */
 .hiw-cards-wrap { display: grid; gap: 16px; }
 .hiw-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.hiw-card { position: relative; height: clamp(150px, 21vh, 196px); perspective: 900px; text-align: left; }
+.hiw-card { position: relative; height: clamp(170px, 24vh, 226px); perspective: 900px; text-align: left; }
 .hiw-card-inner { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform 0.9s var(--spring); }
 .hiw-card:hover .hiw-card-inner { transform: rotateY(-9deg); }
 .hiw-card.flipped .hiw-card-inner { transform: rotateY(180deg); }
@@ -808,7 +867,32 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .hiw-flow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 40px); }
 .hiw-flow-track { position: absolute; left: 10%; right: 10%; top: 48px; height: 1px; background: var(--line-2); overflow: hidden; }
 .hiw-flow-track i { position: absolute; top: -1px; left: -16%; width: 16%; height: 3px; background: linear-gradient(90deg, transparent, var(--red)); }
+.hiw-flow-track i:nth-child(2) { width: 6%; opacity: 0.6; }
+.hiw-flow-track i:nth-child(3) { width: 10%; opacity: 0.8; }
 .step.in .hiw-flow-track i { animation: hiw-run 3s linear infinite; }
+.step.in .hiw-flow-track i:nth-child(2) { animation-duration: 4.4s; animation-delay: -1.6s; }
+.step.in .hiw-flow-track i:nth-child(3) { animation-duration: 3.6s; animation-delay: -2.7s; }
+.hiw-glyph { width: 96px; height: 56px; overflow: visible; }
+.pg-box { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.1; }
+.pg-box.on { stroke: var(--ink); }
+.pg-box.on.red { stroke: var(--red); fill: var(--red-soft); }
+.pg-pop { transform-box: fill-box; transform-origin: center; }
+.pg-pop.gone { opacity: 0.2; }
+.hiw-node.on .pg-pop { animation: pg-pop 0.6s var(--spring) both; animation-delay: calc(var(--o) * 60ms); }
+.hiw-node.on .pg-pop.gone { animation: pg-pop 0.6s var(--spring) both, pg-gone 0.6s var(--out) forwards; animation-delay: calc(var(--o) * 60ms), 1s; }
+@keyframes pg-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes pg-gone { from { opacity: 1; } to { opacity: 0.2; transform: translateY(3px); } }
+.pg-gate rect { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.1; }
+.pg-gate text { font: italic 300 11px var(--display); fill: var(--ink-2); text-anchor: middle; }
+.step.in .hiw-node.on .pg-gate rect { animation: pg-gate 3.2s linear infinite; animation-delay: calc(0.95s + var(--o) * 0.93s); }
+@keyframes pg-gate { 0% { fill: var(--red-soft); stroke: var(--red); } 22%, 100% { fill: var(--bg); stroke: var(--ink-3); } }
+.pg-formula { font: italic 300 12px var(--display); fill: var(--ink-2); text-anchor: middle; }
+.hiw-node.on .pg-draw { stroke-dasharray: 100; animation: pg-draw 1s var(--out) both; }
+.hiw-node.on .pg-draw.late { animation-delay: 0.45s; }
+@keyframes pg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.hiw-node.on .pg-cut { animation: pg-cut 1.1s var(--spring) 0.5s both; }
+@keyframes pg-cut { from { transform: translateX(-46px); opacity: 0; } to { transform: none; opacity: 1; } }
+.step.in .hiw-node:not(.on) .comet { animation: none; }
 @keyframes hiw-run { to { left: 100%; } }
 .hiw-node { position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; gap: 8px; padding: 16px 10px 18px; border: 1px solid var(--line); background: var(--glass-solid); text-align: center; }
 .hiw-node.fx { transition: opacity 0.9s var(--out), filter 0.9s var(--out), translate 1.1s var(--spring), border-color 0.3s, background 0.3s, scale 0.6s var(--spring); transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s, 0s, 0s; }
@@ -824,20 +908,31 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 @keyframes hiw-line { from { opacity: 0; transform: translateX(-10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* 3. Decomposition: the timeline, with a line that draws down */
-.hiw-timeline { position: relative; display: grid; padding-left: 34px; }
-.hiw-timeline-line { position: absolute; left: 7px; top: 24px; bottom: 64px; width: 1px; background: var(--ink-3); transform-origin: top; transform: scaleY(0); transition: transform 1.6s var(--out) 0.4s; }
-.step.in .hiw-timeline-line { transform: scaleY(1); }
-.hiw-event { position: relative; display: grid; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+.hiw-timeline { position: relative; display: grid; padding-left: 100px; }
+.hiw-git { position: absolute; left: 4px; top: 0; width: 90px; height: 100%; overflow: visible; pointer-events: none; }
+.g-main { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.step.in .g-main { animation: g-draw 1.8s var(--out) 0.3s forwards; }
+.g-gap { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 4px rgba(255, 59, 47, 0.8)); }
+.step.in .g-gap { animation: g-draw 0.9s var(--out) 0.7s forwards; }
+.g-branch { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-dasharray: 100; stroke-dashoffset: 100; pointer-events: stroke; }
+.step.in .g-branch { animation: g-draw 1.5s var(--out) forwards; animation-delay: calc(1.1s + var(--o) * 0.15s); }
+@keyframes g-draw { to { stroke-dashoffset: 0; } }
+.g-commit { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.g-commit.small { stroke: var(--ink-2); stroke-width: 1.2; }
+.g-moment, .g-commit.small { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.step.in .g-moment, .step.in .g-commit.small { animation: hiw-pop 0.5s var(--spring) both; animation-delay: calc(0.4s + var(--o) * 0.22s); }
+.g-moment.first .g-commit { fill: var(--red); stroke: var(--red); }
+.g-halo { fill: none; stroke: var(--red); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.step.in .g-moment.first .g-halo { animation: sc-ripple 2.4s var(--out) 1.2s infinite; }
+.hiw-event { position: relative; display: grid; gap: 8px; padding: 22px 0; border-top: 1px solid var(--line); }
 .hiw-event.first { border-top: 0; }
 .hiw-event b { font: 300 clamp(18px, 1.6vw, 24px)/1.25 var(--display); letter-spacing: -0.015em; }
-.hiw-dot { position: absolute; left: -32px; top: 19px; width: 11px; height: 11px; border: 1px solid var(--ink); background: var(--bg); }
-.hiw-event.first .hiw-dot { background: var(--red); border-color: var(--red); }
-.hiw-gap { position: absolute; right: 0; top: 18px; color: var(--red); }
+.hiw-gap { position: absolute; right: 0; top: 22px; color: var(--red); }
 .hiw-note { font: 400 12px/1.5 var(--display); color: var(--ink-3); margin: 6px 0 0; }
 
 /* 4. Algorithm: the four solvers */
 .hiw-ladder { display: grid; }
-.hiw-rung { display: grid; grid-template-columns: 72px minmax(0, 1fr) 96px minmax(110px, auto); gap: 16px; align-items: center; padding: 16px 12px; border-top: 1px solid var(--line); }
+.hiw-rung { display: grid; grid-template-columns: 84px minmax(0, 1fr) 96px minmax(110px, auto); gap: 16px; align-items: center; padding: 16px 12px; border-top: 1px solid var(--line); }
 .hiw-rung-head { border-top: 0; padding-top: 0; padding-bottom: 8px; }
 .hiw-rung-head .micro:nth-child(3) { text-align: center; }
 .hiw-rung-head .micro:nth-child(4) { text-align: right; }
@@ -854,29 +949,59 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .hiw-role { color: var(--ink-2); }
 .hiw-rung.chosen { box-shadow: inset 2px 0 0 var(--red); background: linear-gradient(90deg, rgba(255, 59, 47, 0.1), transparent 70%); }
 .hiw-rung.chosen .hiw-role { color: var(--red); }
+.sl-try { fill: var(--ink-4); }
+.step.in .sl-try { animation: sl-try 1.7s steps(1) infinite; animation-delay: calc(var(--o) * -0.1s); }
+@keyframes sl-try { 0% { fill: var(--ink-4); } 10% { fill: var(--ink); } 30% { fill: var(--ink-2); } 45% { fill: var(--ink-4); } }
+.sl-bar { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+.sl-bar.on { fill: var(--red-soft); stroke: var(--red); }
+.sl-grab { fill: none; stroke: var(--red); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.step.in .sl-grab { animation: sl-bob 1.4s ease-in-out infinite; }
+@keyframes sl-bob { 50% { transform: translateY(2.5px); } }
+.sl-node { fill: var(--ink-2); }
+.sl-node.red { fill: var(--red); }
+.sl-leaf { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1.1; }
+.sl-leaf.red { stroke: var(--red); fill: var(--red-soft); }
+.sl-region { fill: rgba(255, 255, 255, 0.05); stroke: var(--ink-2); stroke-width: 1.2; stroke-linejoin: round; }
+.sl-lattice { fill: var(--ink-3); }
+.step.in .sl-sweep { animation: sl-sweep 3.2s var(--out) infinite; }
+@keyframes sl-sweep { 0% { transform: translateX(-48px); opacity: 0; } 12% { opacity: 1; } 58%, 86% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+.sl-best { fill: var(--red); filter: drop-shadow(0 0 3px rgba(255, 59, 47, 0.9)); }
+.sl-best-ring { fill: none; stroke: var(--red); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.step.in .sl-best-ring { animation: sc-ripple 3.2s var(--out) 1.85s infinite; }
 
 /* 4. Algorithm: the take-or-skip tree grows call by call, then the best path lights up */
 .hiw-tree { width: 100%; height: auto; max-height: 52vh; overflow: visible; }
 .hiw-tree text { font: 500 11px var(--display); letter-spacing: 0.14em; fill: var(--ink-3); text-anchor: middle; }
 .hiw-tree .t-row, .hiw-tree .t-head { text-anchor: end; dominant-baseline: middle; }
 .hiw-tree .t-row { font: 400 12px var(--mono); letter-spacing: 0; fill: var(--ink-2); }
-.hiw-tree .t-edge { stroke: var(--ink-4); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
+.hiw-tree .t-edge { fill: none; stroke: var(--ink-4); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
 .hiw-tree .t-edge.took { stroke: var(--ink-2); stroke-width: 1.3; stroke-dasharray: none; }
 .hiw-tree .t-dot { fill: var(--ink-2); opacity: 0; transform-box: fill-box; transform-origin: center; }
 .hiw-tree .t-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .hiw-tree .t-leaf rect { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.2; }
 .hiw-tree .t-leaf text { font: 300 15px var(--display); letter-spacing: 0; fill: var(--ink-2); }
+.hiw-tree .t-leaf .t-bar { fill: rgba(243, 243, 241, 0.12); stroke: var(--ink-3); stroke-width: 1; }
+.hiw-tree .t-stem { stroke: var(--ink-4); stroke-width: 1; stroke-dasharray: 2 3; }
+.hiw-tree .t-base { stroke: var(--line-2); }
+.hiw-tree .t-prune { opacity: 0; }
+.hiw-tree .t-prune path { fill: none; stroke: var(--red); stroke-width: 1; stroke-dasharray: 2 2.5; opacity: 0.6; }
+.hiw-tree .t-prune path.t-x { stroke-dasharray: none; stroke-width: 1.4; opacity: 0.95; }
+.step.in .hiw-tree .t-prune { animation: hiw-fade 0.45s var(--out) both; animation-delay: calc(var(--o) * var(--step)); }
+.hiw-tree .comet.tree { stroke-width: 3.2; stroke-dasharray: 10 200; }
+.step.in .hiw-tree .comet.tree { animation: comet 2.2s ease-in-out infinite; animation-delay: calc(var(--total) * var(--step) + 1.1s); }
 .step.in .hiw-tree .t-edge { animation: hiw-fade 0.45s var(--out) both; animation-delay: calc(var(--o) * var(--step)); }
 .step.in .hiw-tree .t-dot, .step.in .hiw-tree .t-leaf { animation: hiw-pop 0.5s var(--spring) both; animation-delay: calc(var(--o) * var(--step)); }
 .step.in .hiw-tree .t-edge.best { animation: hiw-fade 0.45s var(--out) both, hiw-best-line 0.7s var(--out) forwards; animation-delay: calc(var(--o) * var(--step)), calc(var(--total) * var(--step) + 300ms); }
 .step.in .hiw-tree .t-dot.best { animation: hiw-pop 0.5s var(--spring) both, hiw-best-dot 0.7s var(--out) forwards; animation-delay: calc(var(--o) * var(--step)), calc(var(--total) * var(--step) + 300ms); }
 .step.in .hiw-tree .t-leaf.best rect { animation: hiw-best-box 0.7s var(--out) forwards; animation-delay: calc(var(--total) * var(--step) + 300ms); }
+.step.in .hiw-tree .t-leaf.best .t-bar { animation: hiw-best-bar 0.7s var(--out) forwards; animation-delay: calc(var(--total) * var(--step) + 300ms); }
 .step.in .hiw-tree .t-leaf.best text { animation: hiw-best-dot 0.7s var(--out) forwards; animation-delay: calc(var(--total) * var(--step) + 300ms); }
 @keyframes hiw-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hiw-pop { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 @keyframes hiw-best-line { to { stroke: var(--red); stroke-width: 2.4; stroke-dasharray: none; } }
 @keyframes hiw-best-dot { to { fill: var(--red); } }
 @keyframes hiw-best-box { to { fill: var(--red-soft); stroke: var(--red); } }
+@keyframes hiw-best-bar { to { fill: var(--red); stroke: var(--red); filter: drop-shadow(0 0 6px rgba(255, 59, 47, 0.7)); } }
 .hiw-stats { display: flex; gap: clamp(24px, 4vw, 56px); padding-top: 16px; border-top: 1px solid var(--line); }
 .hiw-stats div { display: grid; gap: 8px; }
 .hiw-stats b { font: 200 clamp(36px, 3.6vw, 56px)/0.9 var(--display); letter-spacing: -0.04em; }
@@ -889,7 +1014,11 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .hiw-key-inline i { width: 16px; height: 0; border-top: 1px dashed var(--ink-3); }
 .hiw-key-inline i.took { border-top: 1.5px solid var(--ink-2); }
 .hiw-key-inline i.red { border-top: 2px solid var(--red); }
-.hiw-key-inline i.outline { height: 8px; border: 1px solid var(--ink-2); }
+.hiw-key-inline i.outline { width: 9px; height: 9px; border: 1px solid var(--ink-2); }
+.hiw-key-inline i.clash { border-top: 1px dashed var(--red); }
+.hiw-key-inline i.red-box { width: 7px; height: 7px; border: 0; background: var(--red); }
+.hiw-key-inline i.half-left, .hiw-key-inline i.half-right { width: 10px; height: 10px; border: 0; background: var(--ink); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.hiw-key-inline i.half-right { background: rgba(243, 243, 241, 0.45); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 
 /* 4. Algorithm: Big-O chart */
 .hiw-chart { position: relative; height: min(46vh, 420px); }
@@ -900,17 +1029,29 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .hiw-referees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .hiw-ref { display: grid; gap: 14px; align-content: start; padding: 16px; border: 1px solid var(--line); }
 .hiw-ref-big { font: 200 clamp(32px, 3.2vw, 52px)/0.9 var(--display); letter-spacing: -0.04em; }
-.hiw-pool-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
-.hiw-pool-grid i { aspect-ratio: 1; border: 1px solid var(--ink-4); transition: background 0.4s, border-color 0.4s; transition-delay: calc(var(--o) * 14ms + 400ms); }
-.step.in .hiw-pool-grid i.agree { background: var(--ink); border-color: var(--ink); }
-.step.in .hiw-pool-grid i.differ { background: var(--red); border-color: var(--red); }
-.hiw-night-rows { display: grid; gap: 12px; padding: 4px 0; }
-.hiw-night-row { display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: 12px; align-items: center; }
-.hiw-twin { position: relative; height: 16px; }
-.hiw-twin i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width 1.1s var(--spring); transition-delay: calc(var(--o) * 90ms + 400ms); }
-.hiw-twin i.formula { border: 1px solid var(--ink-2); }
-.hiw-twin i.simulated { top: 5px; bottom: 5px; background: var(--red); transition-delay: calc(var(--o) * 90ms + 800ms); }
-.step.in .hiw-twin i { width: var(--w); }
+.hiw-pool-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.hiw-pool-grid i { position: relative; aspect-ratio: 1; border: 1px solid var(--line-2); overflow: hidden; transition: border-color 0.3s; transition-delay: calc(var(--o) * 14ms + 1000ms); }
+.hiw-pool-grid i::before, .hiw-pool-grid i::after { content: ""; position: absolute; inset: 0; background: rgba(243, 243, 241, 0.82); transition: transform 0.8s var(--spring); transition-delay: calc(var(--o) * 14ms + 400ms); }
+.hiw-pool-grid i::before { clip-path: polygon(0 0, 100% 0, 0 100%); transform: translateX(-115%); }
+.hiw-pool-grid i::after { background: rgba(243, 243, 241, 0.34); clip-path: polygon(100% 0, 100% 100%, 0 100%); transform: translateX(115%); }
+.hiw-pool-grid i.differ::before, .hiw-pool-grid i.differ::after { background: var(--red); }
+.step.in .hiw-pool-grid i::before, .step.in .hiw-pool-grid i::after { transform: none; }
+.step.in .hiw-pool-grid i.agree { border-color: var(--ink-2); }
+.hiw-nights { width: 100%; height: auto; overflow: visible; }
+.n-axis { stroke: var(--line-2); }
+.n-line { fill: none; stroke: var(--ink-2); stroke-width: 1.3; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.step.in .n-line { animation: g-draw 1.4s var(--out) 0.4s forwards; }
+.n-formula { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.2; }
+.n-sim { opacity: 0; }
+.n-sim rect { fill: var(--red); filter: drop-shadow(0 0 3px rgba(255, 59, 47, 0.9)); }
+.step.in .n-sim { animation: n-land 0.9s var(--spring) both; animation-delay: calc(1.3s + var(--o) * 0.18s); }
+@keyframes n-land { from { opacity: 1; transform: translateY(-70px); } to { opacity: 1; transform: none; } }
+.n-drop { stroke: var(--red); stroke-width: 1; stroke-dasharray: 1 3; opacity: 0; }
+.step.in .n-drop { animation: n-trail 1.4s var(--out) both; animation-delay: calc(1.3s + var(--o) * 0.18s); }
+@keyframes n-trail { from { opacity: 0.9; } to { opacity: 0.18; } }
+.n-value { font: 400 9px var(--mono); fill: var(--ink-2); text-anchor: middle; }
+.n-p { font: 500 9px var(--display); letter-spacing: 0.12em; fill: var(--ink-3); text-anchor: middle; }
+.n-p.left { text-anchor: end; font-style: italic; letter-spacing: 0; font-size: 11px; }
 
 /* 5. Demo: three small moving pictures */
 .hiw-demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -918,16 +1059,21 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
 .hiw-demo > .card-btn { justify-self: start; }
 .hiw-demo-title { font: 300 clamp(18px, 1.5vw, 22px)/1.2 var(--display); letter-spacing: -0.01em; }
 .hiw-demo-svg { width: 100%; height: auto; max-height: 30vh; overflow: visible; }
-.d-family rect { fill: var(--bg); stroke: var(--ink); stroke-width: 1.2; }
-.d-family text { font: 400 10px var(--display); fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
-.d-arrow { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.5s; }
-.d-arrow.ink { stroke: var(--ink); }
-.d-arrow.red { stroke: var(--red); }
+.d-orbit { fill: none; stroke: var(--line-2); stroke-dasharray: 1 5; }
+.d-web line { stroke: rgba(255, 255, 255, 0.07); stroke-width: 0.8; }
 .d-plan { opacity: 0; transition: opacity 0.6s var(--out); }
 .d-plan.on { opacity: 1; }
+.d-plan.on .k-line { stroke-dasharray: 100; animation: pg-draw 0.9s var(--out) both; }
 .d-plan.cancelled { opacity: 0.2; }
-.d-plan.cancelled .d-arrow { stroke: var(--ink-3); }
+.d-plan.cancelled .k-line { stroke: var(--ink-3); filter: none; }
+.d-plan.cancelled .k-head { fill: var(--ink-3); }
 .d-crack { fill: none; stroke: var(--red); stroke-width: 3.5; stroke-dasharray: 3 4; opacity: 0; transition: opacity 0.3s; }
+.d-sparks circle { fill: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.d-sparks line { stroke: var(--red); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 7 20; stroke-dashoffset: 7; opacity: 0; }
+.d-sparks.on circle { animation: d-flash 0.7s var(--out) both; }
+.d-sparks.on line { animation: d-spark 0.8s var(--out) both; animation-delay: calc(var(--o) * 25ms); }
+@keyframes d-flash { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(3.4); } }
+@keyframes d-spark { 0% { stroke-dashoffset: 7; opacity: 1; } 60% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: -7; opacity: 0; } }
 .d-crack.on { opacity: 1; animation: hiw-flicker 0.9s steps(2) 1; }
 @keyframes hiw-flicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 .hiw-score { display: flex; gap: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -955,6 +1101,9 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   .hiw-node.on { scale: 1; }
   .hiw-referees, .hiw-demos { grid-template-columns: minmax(0, 1fr); }
   .hiw-rung { grid-template-columns: 52px minmax(0, 1fr) 36px auto; gap: 10px; padding: 12px 6px; }
+  .hiw-icon.small { width: 52px; height: 35px; }
+  .hiw-glyph { width: 72px; height: 42px; }
+  .hiw-node-glyph { height: 48px; }
   .hiw-gap { position: static; }
 }
 
@@ -962,4 +1111,7 @@ input[type=range]:active::-webkit-slider-thumb { background: var(--red); border-
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
   .glow { animation: none; }
   .hiw-flow-track i { animation: none !important; }
+  /* The looping pictures stand still, and the pulses and kidneys are hidden */
+  .hiw-scene *, .hiw-glyph *, .hiw-icon * { animation: none !important; }
+  .comet, .k-kidney { display: none; }
 }
