@@ -11,7 +11,7 @@
 //   6. Why it is a live question in India right now (the law and the courts).
 //   7. Our problem statement, and what we decided to keep simple.
 //
-// The India numbers come from research_notes/Making DonorBridge impressive/india_policy_context.md.
+// The India numbers come from the sources listed at the bottom of the page (Kute et al. 2025, NOTTO, PIB and others).
 // The pool size, the 5% bar and the O patient / O donor counts come from data/results.json,
 // so they match the rest of the site.
 //

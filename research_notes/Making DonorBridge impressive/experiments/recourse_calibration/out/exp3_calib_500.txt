@@ -1,5 +1,0 @@
-us n=25 pools=500: 2-way 8.880 (sd 3.222), 2+3-way 11.400 (sd 3.830), gain 28.4%; pairs drawn 47.9; arcs 160 (density 26.6%); 2-cycles 18.9; 3-cycles 62.8 (with back-arc 59.8); high-PRA patients 4.3; O patients 14.7
-us n=100 pools=500: 2-way 49.888 (sd 7.100), 2+3-way 59.842 (sd 7.217), gain 20.0%; pairs drawn 190.5; arcs 2631 (density 26.6%); 2-cycles 316.8; 3-cycles 4458.4 (with back-arc 4249.0); high-PRA patients 17.5; O patients 58.8
-india n=25 pools=500: 2-way 9.072 (sd 3.194), 2+3-way 11.518 (sd 3.770), gain 27.0%; pairs drawn 44.0; arcs 151 (density 25.2%); 2-cycles 18.7; 3-cycles 54.6 (with back-arc 51.5); high-PRA patients 4.0; O patients 11.8
-india n=100 pools=500: 2-way 50.376 (sd 7.345), 2+3-way 61.110 (sd 7.661), gain 21.3%; pairs drawn 175.7; arcs 2506 (density 25.3%); 2-cycles 311.0; 3-cycles 3937.1 (with back-arc 3706.3); high-PRA patients 16.1; O patients 47.2
-runtime 27.3s

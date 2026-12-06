@@ -11,6 +11,7 @@ A simulation, three solvers and a live website that give one clear answer.
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![three.js](https://img.shields.io/badge/three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Hosted_on-Vercel-000000?logo=vercel&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey)
 
 <a href="https://donorbridge.vasumitragajbhiye.com"><img src="docs/images/home.png" alt="DonorBridge home page: Three-way kidney swaps, only while p > 0.82, with a glass 3D kidney" width="900"></a>
 
@@ -122,6 +123,10 @@ The [Assumptions](https://donorbridge.vasumitragajbhiye.com/assumptions) page sh
 Anirudh Gupta · Charulekha Rajesh · Sanjay Keerthan · Subhani Mahabu Mohammad · Vasumitra Gajbhiye
 
 **3D models:** "Kidney" by lissiecowley on Sketchfab (CC BY-NC 4.0); inner structure from the NIH Human Reference Atlas, right kidney v1.3 (CC BY 4.0).
+
+## License
+
+The code is under the [MIT License](LICENSE). The two 3D kidney models in `web/public/models/` keep their own licenses, listed in the LICENSE file.
 
 <details>
 <summary><b>For contributors</b></summary>
