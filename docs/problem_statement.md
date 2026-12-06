@@ -207,17 +207,3 @@ The "× 2" is there because a successful swap helps 2 people. A ring would use "
 1.28 is not a real number of people (you cannot give 0.28 of a kidney). It is an **average**:
 on any single day you get either 2 or 0, but over many days it works out to 1.28 per swap.
 This average is called the **expected number of transplants**.
-
----
-
-## Summary of the session
-
-- Started by asking what item A1 in `reports/Making DonorBridge impressive.md` means.
-  The first answer was too technical, so we restarted from scratch in small chunks.
-- A side question on whether the A-tier items can be coded independently was answered
-  (mostly yes, but several edit the same functions), then set aside to focus on the basics.
-- Covered: kidney swaps and rings, test failures and p, why the program must choose a plan,
-  the policy question for India, the experiment, how a plan is scored (expected transplants),
-  why 3-way rings lose value as p falls, and the final answer (worth it only above p ≈ 0.82).
-- **Next step:** the "by count" plan, which picks rings as if tests never fail.
-  That is what item A1 in the report is about.
