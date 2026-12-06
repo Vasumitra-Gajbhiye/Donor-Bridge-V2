@@ -13,3 +13,8 @@ results/
 
 # Claude Code worktrees (local only)
 .claude/worktrees/
+
+# Local only: Claude Code instructions, course brief and research notes
+CLAUDE.md
+ATP-PresentationRequirements.pdf
+research_notes/

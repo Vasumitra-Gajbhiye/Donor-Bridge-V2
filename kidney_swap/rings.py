@@ -145,8 +145,7 @@ def ring_value_with_backup(ring, p, arrows):
     Every arrow's final test (ring arrows and back-arcs) passes on its own with chance p.
     If all 3 ring tests pass we get 3 transplants. If not, but a hidden 2-way swap has both
     of its tests passing, that swap goes ahead and we get 2.
-    The formulas below were worked out by listing every pass/fail outcome
-    (research_notes/Making DonorBridge impressive/recourse_and_calibration_experiments.md).
+    The formulas below were worked out by listing every pass/fail outcome of the ring's tests.
     Note: only 3-way rings get a back-up here. A 2-way swap has no back-up, so it is still 2 * p ** 2.
     """
     if len(ring) == 2:
