@@ -126,7 +126,7 @@ Anirudh Gupta · Charulekha Rajesh · Sanjay Keerthan · Subhani Mahabu Mohammad
 
 ## License
 
-The code is under the [MIT License](LICENSE). The two 3D kidney models in `web/public/models/` keep their own licenses, listed in the LICENSE file.
+The code is under the [MIT License](LICENSE). The two 3D kidney models in `web/public/models/` keep their own licenses, listed in [LICENSE-models.md](web/public/models/LICENSE-models.md).
 
 <details>
 <summary><b>For contributors</b></summary>
