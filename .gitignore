@@ -10,3 +10,6 @@ results/
 .DS_Store
 .vscode/
 .idea/
+
+# Claude Code worktrees (local only)
+.claude/worktrees/
